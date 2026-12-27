@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Для тебе</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#050b1a}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#title{position:fixed;top:4%;width:100%;text-align:center;color:#fff;font:20px sans-serif}
+#win{position:fixed;left:10px;right:10px;bottom:10px;height:22%;background:#0d1220ee;border:1px solid #ffffff1f;border-radius:14px;overflow:hidden;font:11px/1.6 monospace;color:#cfe3ff}
+#bar{padding:6px 12px;border-bottom:1px solid #ffffff14;color:#8a93a8}
+#code{margin:0;padding:6px 12px;height:calc(100% - 34px);overflow:hidden;white-space:pre}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="title"></div>
+<div id="win"><div id="bar">🔴 🟡 🟢 &nbsp;yalynka.py — main()</div><pre id="code"></pre></div>
+<script>
+// ===== ТУТ МОЖНА МІНЯТИ =====
+const TITLE = "для тебе:";
+// ============================
+const THEMES = {
+  ny:   {wish: "З Новим роком!", word: "щастя",  bg: "#050b1a", file: "yalynka.py"},
+  love: {wish: "З Днем закоханих!", word: "кохаю", bg: "#1a0510", file: "love.py"},
+  rose: {wish: "Ця троянда для тебе 🌹", word: "для тебе", bg: "#170309", file: "rose.py"}
+};
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+// посилання виду ?startapp=ny_<ім'я в base64>
+const start = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ||
+  new URLSearchParams(location.search).get('startapp') || "ny";
+const cut = start.indexOf('_');
+let kind = cut < 0 ? start : start.slice(0, cut);
+if (!THEMES[kind]) kind = "ny";
+const T = THEMES[kind], WORD = T.word;
+let WISH = T.wish + " ✨";
+if (cut > 0) {
+  try {
+    const code = start.slice(cut + 1).replace(/-/g, '+').replace(/_/g, '/');
+    const bytes = Uint8Array.from(atob(code), ch => ch.charCodeAt(0));
+    WISH = new TextDecoder().decode(bytes) + ", " + (kind === 'rose' ? "ця троянда для тебе 🌹" : T.wish[0].toLowerCase() + T.wish.slice(1) + " ✨");
+  } catch (e) {}
+}
+document.body.style.background = T.bg;
+document.getElementById('bar').textContent = "🔴 🟡 🟢   " + T.file + " — main()";
+
+const c = document.getElementById('c'), x = c.getContext('2d');
+let W, H, tree = [], sparks = [], rockets = [], snow = [];
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function resize() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  c.width = W * d; c.height = H * d;
+  x.setTransform(d, 0, 0, d, 0, 0);
+  build();
+}
+
+// точки ялинки в 3D
+function build() {
+  tree = [];
+  snow = Array.from({length: 80}, () => ({x: rnd(0, W), y: rnd(0, H), v: rnd(.3, 1), s: rnd(.8, 2)}));
+  if (kind !== 'ny') { buildShape(); return; }
+  const h = Math.min(H * .52, W * 1.25), top = H * .17, R = h * .36;
+  for (let i = 0; i < 1500; i++) {
+    const k = Math.sqrt(Math.random());          // 0 верхівка, 1 низ
+    const tier = .68 + .32 * ((k * 5) % 1);      // яруси
+    const r = R * k * tier * rnd(.75, 1);
+    const toy = Math.random() < .06;
+    tree.push({r, a: rnd(0, 6.283), y: top + k * h, toy,
+      col: toy ? ['#ff4d5e','#ffd23f','#4dc3ff','#ff7be5'][i % 4] : `hsl(${rnd(130,155)},65%,${rnd(24,48)}%)`,
+      ch: WORD[i % WORD.length], d: k * 2.5 + rnd(0, .5)});
+  }
+  for (let i = 0; i < 60; i++) tree.push({r: rnd(0, R * .09), a: rnd(0, 6.283),
+    y: top + h + rnd(0, h * .11), col: '#8a5a34', ch: '█', d: 2.8});
+  tree.top = top;
+}
+
+// серце і троянда з літер
+function buildShape() {
+  const R = Math.min(W * .42, H * .23);
+  if (kind === 'love') {
+    for (let i = 0; i < 1400; i++) {
+      const a = rnd(0, 6.283), k = Math.pow(Math.random(), .3);
+      const px = 16 * Math.sin(a) ** 3;
+      const py = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a));
+      tree.push({x: px / 16 * R * k, y: py / 16 * R * k, ch: WORD[i % WORD.length],
+        col: `hsl(${rnd(335, 358)},90%,${35 + 35 * k + rnd(-8, 8)}%)`, d: rnd(0, 3)});
+    }
+  } else {
+    // шари пелюсток від зовнішніх до внутрішніх
+    [[7, 1], [6, .8], [5, .62], [5, .45], [4, .3], [3, .17]].forEach(([n, len], layer) => {
+      for (let j = 0; j < n; j++) {
+        const a0 = j / n * 6.283 + layer * .7;
+        for (let i = 0; i < 90 - layer * 8; i++) {
+          const v = rnd(-1, 1), edge = i % 3 === 0;
+          const u = edge ? 1 : Math.sqrt(Math.random());
+          const a = a0 + v * 3.6 / n;
+          const r = R * len * u * (1 - .16 * v * v);
+          tree.push({x: Math.cos(a) * r, y: Math.sin(a) * r, ch: WORD.replace(' ', '')[i % 6],
+            col: `hsl(${rnd(345, 356)},80%,${edge ? 66 : 18 + 26 * u + layer * 3}%)`,
+            d: (5 - layer) * .5 + u * .5, layer});
+        }
+      }
+    });
+  }
+}
+
+const floaters = Array.from({length: 22}, () => ({x: Math.random(), y: Math.random(), v: rnd(.0006, .002), s: rnd(10, 22), p: rnd(0, 6)}));
+function drawShape(t, f) {
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  for (const p of floaters) {
+    p.y += (kind === 'love' ? -p.v : p.v) * f;
+    p.y = (p.y + 1) % 1;
+    x.globalAlpha = .5; x.fillStyle = '#ff5c7a'; x.font = p.s + 'px serif';
+    x.fillText(kind === 'love' ? '♥' : '❀', p.x * W + Math.sin(t + p.p) * 14, p.y * H);
+  }
+  x.globalAlpha = 1; x.font = 'bold 10px monospace';
+  const cy = H * .42, turn = kind === 'rose' ? t * .15 : 0;
+  const beat = kind === 'love' ? 1 + .05 * Math.pow(Math.sin(t * 3), 6) : 1;
+  const cos = Math.cos(turn), sin = Math.sin(turn);
+  for (const p of tree) {
+    if (t < p.d) continue;
+    x.fillStyle = p.col;
+    x.fillText(p.ch, W / 2 + (p.x * cos - p.y * sin) * beat, cy + (p.x * sin + p.y * cos) * beat);
+  }
+  x.textBaseline = 'alphabetic';
+}
+
+function launch() {
+  rockets.push({x: rnd(W * .1, W * .9), y: H * .75, ty: rnd(H * .08, H * .38), hue: rnd(0, 360)});
+}
+function boom(px, py, hue) {
+  for (let i = 0; i < 70; i++) {
+    const a = rnd(0, 6.283), v = Math.sqrt(Math.random()) * 4;
+    sparks.push({x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, hue: hue + rnd(-20, 20)});
+  }
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+}
+addEventListener('pointerdown', e => boom(e.clientX, e.clientY, rnd(0, 360)));
+
+function star(px, py, r) {
+  x.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .45 : r;
+    x.lineTo(px + Math.cos(a) * q, py + Math.sin(a) * q);
+  }
+  x.fillStyle = '#ffd84a'; x.shadowColor = '#ffd84a'; x.shadowBlur = 25; x.fill(); x.shadowBlur = 0;
+}
+
+const t0 = performance.now();
+let last = t0, next = 3.2;
+function frame(now) {
+  const t = (now - t0) / 1000, f = Math.min((now - last) / 16.7, 3);
+  last = now;
+  x.fillStyle = T.bg; x.fillRect(0, 0, W, H);
+  if (kind !== 'ny') {
+    drawShape(t, f);
+    requestAnimationFrame(frame);
+    return;
+  }
+
+  x.fillStyle = '#ffffff99';
+  for (const s of snow) {
+    s.y = (s.y + s.v * f) % H;
+    x.fillRect(s.x + Math.sin(t + s.y / 40) * 6, s.y, s.s, s.s);
+  }
+
+  x.font = 'bold 10px monospace'; x.textAlign = 'center';
+  const pts = tree.map(p => ({p, z: Math.sin(p.a + t * .6), px: W / 2 + Math.cos(p.a + t * .6) * p.r}))
+                  .sort((a, b) => a.z - b.z);
+  for (const {p, z, px} of pts) {
+    if (t < p.d) continue;
+    x.globalAlpha = .55 + .45 * (z + 1) / 2;
+    x.fillStyle = p.col;
+    if (p.toy) {
+      x.globalAlpha *= .7 + .3 * Math.sin(t * 4 + p.a * 7);
+      x.beginPath(); x.arc(px, p.y, 3.2, 0, 6.283); x.fill();
+    } else x.fillText(p.ch, px, p.y);
+  }
+  x.globalAlpha = 1;
+  if (t > 2.8) star(W / 2, tree.top - 6, 13 + Math.sin(t * 3) * 2);
+
+  if (t > next) { launch(); if (Math.random() < .35) launch(); next = t + rnd(.4, 1); }
+  x.globalCompositeOperation = 'lighter';
+  rockets = rockets.filter(r => {
+    r.y -= 7 * f;
+    x.fillStyle = `hsl(${r.hue},100%,80%)`; x.fillRect(r.x, r.y, 2, 10);
+    if (r.y > r.ty) return true;
+    boom(r.x, r.y, r.hue); return false;
+  });
+  sparks = sparks.filter(s => {
+    s.vy += .035 * f; s.vx *= .985; s.vy *= .985;
+    s.x += s.vx * f; s.y += s.vy * f; s.life -= .014 * f;
+    if (s.life <= 0) return false;
+    x.strokeStyle = `hsla(${s.hue},100%,65%,${s.life})`; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(s.x, s.y); x.lineTo(s.x - s.vx * 3, s.y - s.vy * 3); x.stroke();
+    return true;
+  });
+  x.globalCompositeOperation = 'source-over';
+  requestAnimationFrame(frame);
+}
+
+function type(el, text, speed, after) {
+  let i = 0;
+  const id = setInterval(() => {
+    el.textContent = text.slice(0, ++i);
+    el.scrollTop = el.scrollHeight;
+    if (i >= text.length) { clearInterval(id); if (after) after(); }
+  }, speed);
+}
+const title = document.getElementById('title');
+type(title, TITLE, 120, () => setTimeout(() => title.textContent = WISH, 5000));
+const CODE = {
+ny: `import random
+
+def tree(height):
+    for i in range(height):
+        spaces = " " * (height - i)
+        print(spaces + "*" * (2 * i + 1))
+
+def firework(sky):
+    x = random.randint(0, sky.width)
+    color = random.choice(COLORS)
+    sky.boom(x, color, sparks=70)
+
+def main():
+    tree(12)
+    while True:
+        firework(sky)
+        print("З Новим роком!")
+
+main()`,
+love: `import math
+
+def heart(t):
+    x = 16 * math.sin(t) ** 3
+    y = 13 * math.cos(t) - 5 * math.cos(2 * t)
+    return x, y
+
+def main():
+    for i in range(1400):
+        draw(heart(i), "кохаю")
+    while True:
+        beat()
+
+main()`,
+rose: `import math
+
+LAYERS = [7, 6, 5, 5, 4, 3]
+
+def petal(layer, i):
+    angle = 2 * math.pi * i / LAYERS[layer]
+    return math.cos(angle), math.sin(angle)
+
+def main():
+    for layer, count in enumerate(LAYERS):
+        for i in range(count):
+            bloom(petal(layer, i), "для тебе")
+
+main()`
+};
+type(document.getElementById('code'), CODE[kind], 35);
+
+addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
