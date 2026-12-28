@@ -21,7 +21,7 @@ button{font:inherit;cursor:pointer;border:1px solid #ffffff35;border-radius:12px
 .panel h1,.panel p{margin:0}
 .panel textarea,.panel select{box-sizing:border-box;width:100%;padding:12px;border:1px solid #ffffff35;border-radius:10px;background:#20263a;color:white;font:inherit}
 .panel textarea{resize:vertical;min-height:100px}
-.colors{display:flex;gap:12px;align-items:center}
+.colors{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .colors input{width:46px;height:40px;border:0;background:transparent}
 #notice{font-size:13px;color:#bdc9e8;min-height:1.5em}
 #preview{background:#6548c8}
@@ -31,7 +31,7 @@ button{font:inherit;cursor:pointer;border:1px solid #ffffff35;border-radius:12px
 <canvas id="c"></canvas>
 <div id="title"></div>
 <div id="win"><div id="bar">🔴 🟡 🟢 &nbsp;yalynka.py — main()</div><pre id="code"></pre></div>
-<div id="tools" hidden><button id="editButton">🎨 Змінити</button><button id="shareButton">Поділитися</button></div>
+<div id="tools" hidden><button id="editButton">🎨 Змінити</button><button id="shareButton">Поділитися</button><button id="saveButton" hidden>💾 Зберегти</button></div>
 <div id="editor" hidden>
   <div class="panel">
     <h1>Своя листівка 🎨</h1>
@@ -47,6 +47,7 @@ button{font:inherit;cursor:pointer;border:1px solid #ffffff35;border-radius:12px
       <button type="button" data-color="#69d8a2" style="background:#69d8a2" aria-label="Зелений"></button>
       <button type="button" data-color="#69b9ff" style="background:#69b9ff" aria-label="Блакитний"></button>
       <button type="button" data-color="#ffd45c" style="background:#ffd45c" aria-label="Золотий"></button>
+      <button type="button" data-color="#ffffff" style="background:#ffffff" aria-label="Білий"></button>
       <input id="colorInput" type="color" value="#ff638e" aria-label="Свій колір">
     </div>
     <button id="preview">Переглянути листівку ✨</button>
@@ -100,10 +101,12 @@ function hueOf(hex) {
   if (!d) return 0;
   return ((max === r ? (g-b)/d : max === g ? (b-r)/d+2 : (r-g)/d+4)*60+360)%360;
 }
-let accentHue = null;
+let accentHue = null, whiteAccent = false;
+const saturation = normal => whiteAccent ? 0 : normal;
 function applyCustom(data) {
   accentHue = hueOf(data.c);
-  T.bg = 'hsl(' + accentHue + ' 45% 7%)';
+  whiteAccent = data.c.toLowerCase() === "#ffffff";
+  T.bg = whiteAccent ? '#101014' : 'hsl(' + accentHue + ' 45% 7%)';
   WISH = data.w || T.wish + ' ✨';
   document.body.style.background = T.bg;
 }
@@ -140,11 +143,11 @@ function build() {
     const r = R * k * tier * rnd(.75, 1);
     const toy = Math.random() < .06;
     tree.push({r, a: rnd(0, 6.283), y: top + k * h, toy,
-      col: accentHue !== null ? `hsl(${accentHue + rnd(-12,12)},75%,${toy ? 70 : rnd(25,50)}%)` : toy ? ['#ff4d5e','#ffd23f','#4dc3ff','#ff7be5'][i % 4] : `hsl(${rnd(130,155)},65%,${rnd(24,48)}%)`,
+      col: accentHue !== null ? `hsl(${accentHue + rnd(-12,12)},${saturation(75)}%,${whiteAccent ? (toy ? 95 : rnd(55,85)) : (toy ? 70 : rnd(25,50))}%)` : toy ? ['#ff4d5e','#ffd23f','#4dc3ff','#ff7be5'][i % 4] : `hsl(${rnd(130,155)},65%,${rnd(24,48)}%)`,
       ch: WORD[i % WORD.length], d: k * 2.5 + rnd(0, .5)});
   }
   for (let i = 0; i < 60; i++) tree.push({r: rnd(0, R * .09), a: rnd(0, 6.283),
-    y: top + h + rnd(0, h * .11), col: '#8a5a34', ch: '█', d: 2.8});
+    y: top + h + rnd(0, h * .11), col: whiteAccent ? '#dedee5' : '#8a5a34', ch: '█', d: 2.8});
   tree.top = top;
 }
 
@@ -157,7 +160,7 @@ function buildShape() {
       const px = 16 * Math.sin(a) ** 3;
       const py = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a));
       tree.push({x: px / 16 * R * k, y: py / 16 * R * k, ch: WORD[i % WORD.length],
-        col: `hsl(${(accentHue === null ? rnd(335, 358) : accentHue + rnd(-12,12))},90%,${35 + 35 * k + rnd(-8, 8)}%)`, d: rnd(0, 3)});
+        col: `hsl(${(accentHue === null ? rnd(335, 358) : accentHue + rnd(-12,12))},${saturation(90)}%,${whiteAccent ? 65 + 25 * k : 35 + 35 * k + rnd(-8, 8)}%)`, d: rnd(0, 3)});
     }
   } else {
     // шари пелюсток від зовнішніх до внутрішніх
@@ -170,7 +173,7 @@ function buildShape() {
           const a = a0 + v * 3.6 / n;
           const r = R * len * u * (1 - .16 * v * v);
           tree.push({x: Math.cos(a) * r, y: Math.sin(a) * r, ch: WORD.replace(' ', '')[i % 6],
-            col: `hsl(${(accentHue === null ? rnd(345, 356) : accentHue + rnd(-12,12))},80%,${edge ? 66 : 18 + 26 * u + layer * 3}%)`,
+            col: `hsl(${(accentHue === null ? rnd(345, 356) : accentHue + rnd(-12,12))},${saturation(80)}%,${whiteAccent ? (edge ? 95 : 55 + 30 * u) : (edge ? 66 : 18 + 26 * u + layer * 3)}%)`,
             d: (5 - layer) * .5 + u * .5, layer});
         }
       }
@@ -184,7 +187,7 @@ function drawShape(t, f) {
   for (const p of floaters) {
     p.y += (kind === 'love' ? -p.v : p.v) * f;
     p.y = (p.y + 1) % 1;
-    x.globalAlpha = .5; x.fillStyle = '#ff5c7a'; x.font = p.s + 'px serif';
+    x.globalAlpha = .5; x.fillStyle = whiteAccent ? '#ffffff' : '#ff5c7a'; x.font = p.s + 'px serif';
     x.fillText(kind === 'love' ? '♥' : '❀', p.x * W + Math.sin(t + p.p) * 14, p.y * H);
   }
   x.globalAlpha = 1; x.font = 'bold 10px monospace';
@@ -217,7 +220,7 @@ function star(px, py, r) {
     const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .45 : r;
     x.lineTo(px + Math.cos(a) * q, py + Math.sin(a) * q);
   }
-  x.fillStyle = '#ffd84a'; x.shadowColor = '#ffd84a'; x.shadowBlur = 25; x.fill(); x.shadowBlur = 0;
+  x.fillStyle = whiteAccent ? '#ffffff' : '#ffd84a'; x.shadowColor = x.fillStyle; x.shadowBlur = 25; x.fill(); x.shadowBlur = 0;
 }
 
 const t0 = performance.now();
@@ -257,7 +260,7 @@ function frame(now) {
   x.globalCompositeOperation = 'lighter';
   rockets = rockets.filter(r => {
     r.y -= 7 * f;
-    x.fillStyle = `hsl(${r.hue},100%,80%)`; x.fillRect(r.x, r.y, 2, 10);
+    x.fillStyle = `hsl(${r.hue},${saturation(100)}%,80%)`; x.fillRect(r.x, r.y, 2, 10);
     if (r.y > r.ty) return true;
     boom(r.x, r.y, r.hue); return false;
   });
@@ -265,7 +268,7 @@ function frame(now) {
     s.vy += .035 * f; s.vx *= .985; s.vy *= .985;
     s.x += s.vx * f; s.y += s.vy * f; s.life -= .014 * f;
     if (s.life <= 0) return false;
-    x.strokeStyle = `hsla(${s.hue},100%,65%,${s.life})`; x.lineWidth = 2;
+    x.strokeStyle = `hsla(${s.hue},${saturation(100)}%,${whiteAccent ? 90 : 65}%,${s.life})`; x.lineWidth = 2;
     x.beginPath(); x.moveTo(s.x, s.y); x.lineTo(s.x - s.vx * 3, s.y - s.vy * 3); x.stroke();
     return true;
   });
@@ -335,6 +338,18 @@ main()`
 };
 type(document.getElementById('code'), CODE[kind], 35);
 
+// Події надсилаються, коли мініапка відкрита через /app на сервері бота.
+function usage(event, cardKind = kind) {
+  if (location.pathname !== '/app') return;
+  fetch('/events', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({event, kind: cardKind}),
+    keepalive: true
+  }).catch(() => {});
+}
+usage('app_open', start === 'edit' ? 'edit' : kind);
+
 const editor = document.getElementById('editor');
 const tools = document.getElementById('tools');
 const themeInput = document.getElementById('theme');
@@ -361,6 +376,7 @@ document.getElementById('preview').onclick = () => {
     notice.textContent = 'Скороти текст побажання.'; return;
   }
   currentCard = data;
+  usage('preview', data.k);
   if (data.k !== kind) {
     kind = data.k;
     Object.assign(T, THEMES[kind]);
@@ -376,6 +392,7 @@ document.getElementById('preview').onclick = () => {
 document.getElementById('shareButton').onclick = () => {
   if (!currentCard) { showEditor(); return; }
   const url = 'https://t.me/pozdrav1_bot/yalynka?startapp=v1_' + encodeCard(JSON.stringify(currentCard));
+  usage('share_click', currentCard.k);
   const share = 'https://t.me/share/url?url=' + encodeURIComponent(url);
   if (tg && tg.openTelegramLink) tg.openTelegramLink(share);
   else if (navigator.share) navigator.share({url}).catch(() => {});
@@ -384,7 +401,15 @@ document.getElementById('shareButton').onclick = () => {
   }).catch(() => prompt('Посилання', url));
   else prompt('Посилання', url);
 };
-if (start === 'edit') showEditor();
+const editorMode = new URLSearchParams(location.search).get('mode') === 'edit';
+const saveButton = document.getElementById('saveButton');
+if (editorMode && tg && tg.sendData) {
+  saveButton.hidden = false;
+  saveButton.onclick = () => {
+    if (currentCard) tg.sendData(JSON.stringify(currentCard));
+  };
+}
+if (start === 'edit' || editorMode) showEditor();
 else if (custom) tools.hidden = false;
 
 addEventListener('resize', resize);
