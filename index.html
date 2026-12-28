@@ -8,16 +8,51 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#050b1a}
 canvas{position:fixed;inset:0;width:100%;height:100%}
-#title{position:fixed;top:4%;width:100%;text-align:center;color:#fff;font:20px sans-serif}
+#title{box-sizing:border-box;padding:0 12px;overflow-wrap:anywhere;position:fixed;top:4%;width:100%;text-align:center;color:#fff;font:20px sans-serif}
 #win{position:fixed;left:10px;right:10px;bottom:10px;height:22%;background:#0d1220ee;border:1px solid #ffffff1f;border-radius:14px;overflow:hidden;font:11px/1.6 monospace;color:#cfe3ff}
 #bar{padding:6px 12px;border-bottom:1px solid #ffffff14;color:#8a93a8}
 #code{margin:0;padding:6px 12px;height:calc(100% - 34px);overflow:hidden;white-space:pre}
+
+#tools{position:fixed;top:9%;right:12px;display:flex;gap:8px;z-index:2}
+button{font:inherit;cursor:pointer;border:1px solid #ffffff35;border-radius:12px;background:#252b40;color:white;padding:10px 14px}
+#editor{position:fixed;inset:0;z-index:5;background:#101426;color:#fff;overflow:auto;display:grid;place-items:center;font:16px/1.45 system-ui,sans-serif;padding:18px;box-sizing:border-box}
+#editor[hidden],#tools[hidden]{display:none}
+.panel{width:min(100%,420px);display:grid;gap:14px}
+.panel h1,.panel p{margin:0}
+.panel textarea,.panel select{box-sizing:border-box;width:100%;padding:12px;border:1px solid #ffffff35;border-radius:10px;background:#20263a;color:white;font:inherit}
+.panel textarea{resize:vertical;min-height:100px}
+.colors{display:flex;gap:12px;align-items:center}
+.colors input{width:46px;height:40px;border:0;background:transparent}
+#notice{font-size:13px;color:#bdc9e8;min-height:1.5em}
+#preview{background:#6548c8}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="title"></div>
 <div id="win"><div id="bar">🔴 🟡 🟢 &nbsp;yalynka.py — main()</div><pre id="code"></pre></div>
+<div id="tools" hidden><button id="editButton">🎨 Змінити</button><button id="shareButton">Поділитися</button></div>
+<div id="editor" hidden>
+  <div class="panel">
+    <h1>Своя листівка 🎨</h1>
+    <label>Анімація
+      <select id="theme"><option value="ny">🎄 Ялинка</option><option value="love">❤️ Серце</option><option value="rose">🌹 Троянда</option></select>
+    </label>
+    <label>Твоє побажання
+      <textarea id="wishInput" maxlength="80" placeholder="Наприклад, Олю, бажаю тобі здійснення мрій!"></textarea>
+    </label>
+    <div>Колір анімації та фону</div>
+    <div class="colors">
+      <button type="button" data-color="#ff638e" style="background:#ff638e" aria-label="Рожевий"></button>
+      <button type="button" data-color="#69d8a2" style="background:#69d8a2" aria-label="Зелений"></button>
+      <button type="button" data-color="#69b9ff" style="background:#69b9ff" aria-label="Блакитний"></button>
+      <button type="button" data-color="#ffd45c" style="background:#ffd45c" aria-label="Золотий"></button>
+      <input id="colorInput" type="color" value="#ff638e" aria-label="Свій колір">
+    </div>
+    <button id="preview">Переглянути листівку ✨</button>
+    <div id="notice" role="status"></div>
+  </div>
+</div>
 <script>
 // ===== ТУТ МОЖНА МІНЯТИ =====
 const TITLE = "для тебе:";
@@ -25,7 +60,7 @@ const TITLE = "для тебе:";
 const THEMES = {
   ny:   {wish: "З Новим роком!", word: "щастя",  bg: "#050b1a", file: "yalynka.py"},
   love: {wish: "З Днем закоханих!", word: "кохаю", bg: "#1a0510", file: "love.py"},
-  rose: {wish: "Ця троянда для тебе 🌹", word: "для тебе", bg: "#170309", file: "rose.py"}
+  rose: {wish: "Ця троянда для вас 🌹", word: "для тебе", bg: "#170309", file: "rose.py"}
 };
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
@@ -33,16 +68,49 @@ if (tg) { tg.ready(); tg.expand(); }
 // посилання виду ?startapp=ny_<ім'я в base64>
 const start = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ||
   new URLSearchParams(location.search).get('startapp') || "ny";
+function decodeCard(code) {
+  const raw = code.replace(/-/g, '+').replace(/_/g, '/');
+  return new TextDecoder().decode(Uint8Array.from(atob(raw), ch => ch.charCodeAt(0)));
+}
+function encodeCard(value) {
+  const bytes = new TextEncoder().encode(value);
+  return btoa(Array.from(bytes, b => String.fromCharCode(b)).join(''))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
 const cut = start.indexOf('_');
 let kind = cut < 0 ? start : start.slice(0, cut);
-if (!THEMES[kind]) kind = "ny";
-const T = THEMES[kind], WORD = T.word;
-let WISH = T.wish + " ✨";
-if (cut > 0) {
+let custom = null;
+if (kind === 'v1' && cut > 0) {
   try {
-    const code = start.slice(cut + 1).replace(/-/g, '+').replace(/_/g, '/');
-    const bytes = Uint8Array.from(atob(code), ch => ch.charCodeAt(0));
-    WISH = new TextDecoder().decode(bytes) + ", " + (kind === 'rose' ? "ця троянда для тебе 🌹" : T.wish[0].toLowerCase() + T.wish.slice(1) + " ✨");
+    const data = JSON.parse(decodeCard(start.slice(cut + 1)));
+    if (Object.hasOwn(THEMES, data.k) && typeof data.w === 'string' &&
+        typeof data.c === 'string' && /^#[0-9a-f]{6}$/i.test(data.c)) {
+      custom = {k: data.k, w: data.w.slice(0, 80), c: data.c};
+    }
+  } catch (e) {}
+  kind = custom ? custom.k : 'ny';
+}
+if (!Object.hasOwn(THEMES, kind)) kind = 'ny';
+const T = {...THEMES[kind]};
+let WORD = T.word;
+let WISH = T.wish + " ✨";
+function hueOf(hex) {
+  const [r,g,b] = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)/255);
+  const max = Math.max(r,g,b), min = Math.min(r,g,b), d = max-min;
+  if (!d) return 0;
+  return ((max === r ? (g-b)/d : max === g ? (b-r)/d+2 : (r-g)/d+4)*60+360)%360;
+}
+let accentHue = null;
+function applyCustom(data) {
+  accentHue = hueOf(data.c);
+  T.bg = 'hsl(' + accentHue + ' 45% 7%)';
+  WISH = data.w || T.wish + ' ✨';
+  document.body.style.background = T.bg;
+}
+if (custom) applyCustom(custom);
+else if (cut > 0 && start.slice(0, cut) !== 'edit') {
+  try {
+    WISH = decodeCard(start.slice(cut + 1)) + ", " + (kind === 'rose' ? "ця троянда для вас 🌹" : T.wish[0].toLowerCase() + T.wish.slice(1) + " ✨");
   } catch (e) {}
 }
 document.body.style.background = T.bg;
@@ -72,7 +140,7 @@ function build() {
     const r = R * k * tier * rnd(.75, 1);
     const toy = Math.random() < .06;
     tree.push({r, a: rnd(0, 6.283), y: top + k * h, toy,
-      col: toy ? ['#ff4d5e','#ffd23f','#4dc3ff','#ff7be5'][i % 4] : `hsl(${rnd(130,155)},65%,${rnd(24,48)}%)`,
+      col: accentHue !== null ? `hsl(${accentHue + rnd(-12,12)},75%,${toy ? 70 : rnd(25,50)}%)` : toy ? ['#ff4d5e','#ffd23f','#4dc3ff','#ff7be5'][i % 4] : `hsl(${rnd(130,155)},65%,${rnd(24,48)}%)`,
       ch: WORD[i % WORD.length], d: k * 2.5 + rnd(0, .5)});
   }
   for (let i = 0; i < 60; i++) tree.push({r: rnd(0, R * .09), a: rnd(0, 6.283),
@@ -89,7 +157,7 @@ function buildShape() {
       const px = 16 * Math.sin(a) ** 3;
       const py = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a));
       tree.push({x: px / 16 * R * k, y: py / 16 * R * k, ch: WORD[i % WORD.length],
-        col: `hsl(${rnd(335, 358)},90%,${35 + 35 * k + rnd(-8, 8)}%)`, d: rnd(0, 3)});
+        col: `hsl(${(accentHue === null ? rnd(335, 358) : accentHue + rnd(-12,12))},90%,${35 + 35 * k + rnd(-8, 8)}%)`, d: rnd(0, 3)});
     }
   } else {
     // шари пелюсток від зовнішніх до внутрішніх
@@ -102,7 +170,7 @@ function buildShape() {
           const a = a0 + v * 3.6 / n;
           const r = R * len * u * (1 - .16 * v * v);
           tree.push({x: Math.cos(a) * r, y: Math.sin(a) * r, ch: WORD.replace(' ', '')[i % 6],
-            col: `hsl(${rnd(345, 356)},80%,${edge ? 66 : 18 + 26 * u + layer * 3}%)`,
+            col: `hsl(${(accentHue === null ? rnd(345, 356) : accentHue + rnd(-12,12))},80%,${edge ? 66 : 18 + 26 * u + layer * 3}%)`,
             d: (5 - layer) * .5 + u * .5, layer});
         }
       }
@@ -132,7 +200,7 @@ function drawShape(t, f) {
 }
 
 function launch() {
-  rockets.push({x: rnd(W * .1, W * .9), y: H * .75, ty: rnd(H * .08, H * .38), hue: rnd(0, 360)});
+  rockets.push({x: rnd(W * .1, W * .9), y: H * .75, ty: rnd(H * .08, H * .38), hue: accentHue === null ? rnd(0, 360) : accentHue + rnd(-20,20)});
 }
 function boom(px, py, hue) {
   for (let i = 0; i < 70; i++) {
@@ -214,7 +282,8 @@ function type(el, text, speed, after) {
   }, speed);
 }
 const title = document.getElementById('title');
-type(title, TITLE, 120, () => setTimeout(() => title.textContent = WISH, 5000));
+if (custom) title.textContent = WISH;
+else type(title, TITLE, 120, () => setTimeout(() => { if (accentHue === null) title.textContent = WISH; }, 5000));
 const CODE = {
 ny: `import random
 
@@ -265,6 +334,58 @@ def main():
 main()`
 };
 type(document.getElementById('code'), CODE[kind], 35);
+
+const editor = document.getElementById('editor');
+const tools = document.getElementById('tools');
+const themeInput = document.getElementById('theme');
+const wishInput = document.getElementById('wishInput');
+const colorInput = document.getElementById('colorInput');
+const notice = document.getElementById('notice');
+let currentCard = custom;
+themeInput.value = kind;
+if (custom) { wishInput.value = custom.w; colorInput.value = custom.c; }
+function showEditor() {
+  editor.hidden = false;
+  tools.hidden = true;
+  notice.textContent = '';
+}
+document.querySelectorAll('[data-color]').forEach(button => {
+  button.addEventListener('click', () => colorInput.value = button.dataset.color);
+});
+document.getElementById('editButton').onclick = showEditor;
+document.getElementById('preview').onclick = () => {
+  const w = wishInput.value.trim();
+  if (!w) { notice.textContent = 'Напиши побажання для листівки.'; return; }
+  const data = {k: themeInput.value, w, c: colorInput.value};
+  if (new TextEncoder().encode(JSON.stringify(data)).length > 375) {
+    notice.textContent = 'Скороти текст побажання.'; return;
+  }
+  currentCard = data;
+  if (data.k !== kind) {
+    kind = data.k;
+    Object.assign(T, THEMES[kind]);
+    WORD = T.word;
+    document.getElementById('bar').textContent = "🔴 🟡 🟢   " + T.file + " — main()";
+    type(document.getElementById('code'), CODE[kind], 20);
+  }
+  applyCustom(data);
+  title.textContent = WISH;
+  editor.hidden = true; tools.hidden = false;
+  build();
+};
+document.getElementById('shareButton').onclick = () => {
+  if (!currentCard) { showEditor(); return; }
+  const url = 'https://t.me/pozdrav1_bot/yalynka?startapp=v1_' + encodeCard(JSON.stringify(currentCard));
+  const share = 'https://t.me/share/url?url=' + encodeURIComponent(url);
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(share);
+  else if (navigator.share) navigator.share({url}).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => {
+    document.getElementById('shareButton').textContent = 'Скопійовано';
+  }).catch(() => prompt('Посилання', url));
+  else prompt('Посилання', url);
+};
+if (start === 'edit') showEditor();
+else if (custom) tools.hidden = false;
 
 addEventListener('resize', resize);
 resize();
