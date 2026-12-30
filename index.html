@@ -70,7 +70,7 @@ const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
 // посилання виду ?startapp=ny_<ім'я в base64>
-const start = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ||
+let start = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ||
   new URLSearchParams(location.search).get('startapp') || "ny";
 function decodeCard(code) {
   const raw = code.replace(/-/g, '+').replace(/_/g, '/');
@@ -80,6 +80,16 @@ function encodeCard(value) {
   const bytes = new TextEncoder().encode(value);
   return btoa(Array.from(bytes, b => String.fromCharCode(b)).join(''))
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+let translated = null;
+if (start.startsWith('l1_')) {
+  try {
+    const data = JSON.parse(decodeCard(start.slice(3)));
+    if (Object.hasOwn(THEMES, data.k) && ['en', 'pl', 'ru'].includes(data.l)) {
+      translated = data;
+      start = data.k;
+    }
+  } catch (e) {}
 }
 const cut = start.indexOf('_');
 let kind = cut < 0 ? start : start.slice(0, cut);
@@ -97,6 +107,14 @@ if (kind === 'v1' && cut > 0) {
 if (!Object.hasOwn(THEMES, kind)) kind = 'ny';
 const T = {...THEMES[kind]};
 let WORD = T.word;
+if (translated) {
+  const wishes = {
+    en: {ny: "Happy New Year!", love: "Happy Valentine's Day!", rose: "This rose is for you"},
+    ru: {ny: "С Новым годом!", love: "С Днём святого Валентина!", rose: "Эта роза для тебя"},
+    pl: {ny: "Szczęśliwego Nowego Roku!", love: "Walentynki!", rose: "Ta róża jest dla Ciebie"}
+  };
+  T.wish = (translated.n ? translated.n + ', ' : '') + wishes[translated.l][kind];
+}
 let WISH = T.wish + " ✨";
 function hueOf(hex) {
   const [r,g,b] = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)/255);
@@ -141,12 +159,12 @@ function updateHoliday() {
   if (month === 11 && now.getDate() === 31) {
     const remaining = Math.max(0, Math.ceil((new Date(year + 1, 0, 1) - now) / 1000));
     const pad = n => String(n).padStart(2, '0');
-    holiday.textContent = 'До Нового року ' + pad(Math.floor(remaining / 3600)) + ':' +
+    holiday.textContent = (translated?.l === 'en' ? 'Until New Year ' : translated?.l === 'ru' ? 'До Нового года ' : translated?.l === 'pl' ? 'Do Nowego Roku ' : 'До Нового року ') + pad(Math.floor(remaining / 3600)) + ':' +
       pad(Math.floor(remaining / 60) % 60) + ':' + pad(remaining % 60);
   } else if (month === 0 && now.getDate() <= 7) {
-    holiday.textContent = 'З Новим ' + year + ' роком ✨';
+    holiday.textContent = translated?.l === 'en' ? 'Happy New Year ' + year + ' ✨' : translated?.l === 'ru' ? 'С Новым ' + year + ' годом ✨' : translated?.l === 'pl' ? 'Szczęśliwego Nowego Roku ' + year + ' ✨' : 'З Новим ' + year + ' роком ✨';
   } else {
-    holiday.textContent = '✨ ' + (month === 11 ? year + 1 : 'Святкова листівка') + ' ✨';
+    holiday.textContent = '✨ ' + (month === 11 ? year + 1 : translated?.l === 'en' ? 'Holiday card' : translated?.l === 'pl' ? 'Kartka świąteczna' : 'Святкова листівка') + ' ✨';
   }
 }
 
