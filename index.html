@@ -2,525 +2,234 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Для тебе</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f0fc">
+<meta name="description" content="Листівки, у яких оживають теплі слова. Обери анімацію, додай побажання та поділися з близькими.">
+<title>Для тебе — листівки з теплом</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#050b1a}
-canvas{position:fixed;inset:0;width:100%;height:100%}
-#title{box-sizing:border-box;padding:0 12px;overflow-wrap:anywhere;position:fixed;top:4%;width:100%;text-align:center;color:#fff;font:20px sans-serif}
-#win{position:fixed;left:10px;right:10px;bottom:10px;height:22%;background:#0d1220ee;border:1px solid #ffffff1f;border-radius:14px;overflow:hidden;font:11px/1.6 monospace;color:#cfe3ff}
-#bar{padding:6px 12px;border-bottom:1px solid #ffffff14;color:#8a93a8}
-#code{margin:0;padding:6px 12px;height:calc(100% - 34px);overflow:hidden;white-space:pre}
-
-#tools{position:fixed;top:9%;right:12px;display:flex;gap:8px;z-index:2}
-button{font:inherit;cursor:pointer;border:1px solid #ffffff35;border-radius:12px;background:#252b40;color:white;padding:10px 14px}
-#editor{position:fixed;inset:0;z-index:5;background:#101426;color:#fff;overflow:auto;display:grid;place-items:center;font:16px/1.45 system-ui,sans-serif;padding:18px;box-sizing:border-box}
-#editor[hidden],#tools[hidden]{display:none}
-.panel{width:min(100%,420px);display:grid;gap:14px}
-.panel h1,.panel p{margin:0}
-.panel textarea,.panel select{box-sizing:border-box;width:100%;padding:12px;border:1px solid #ffffff35;border-radius:10px;background:#20263a;color:white;font:inherit}
-.panel textarea{resize:vertical;min-height:100px}
-.colors{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.colors input{width:46px;height:40px;border:0;background:transparent}
-#notice{font-size:13px;color:#bdc9e8;min-height:1.5em}
-#preview{background:#6548c8}
-#holiday{position:fixed;left:12px;right:12px;bottom:24%;text-align:center;color:#e8dbb0;font:600 14px system-ui,sans-serif;letter-spacing:.08em;pointer-events:none;text-shadow:0 1px 8px #000}
-#holiday[hidden]{display:none}
+:root{--paper:#f4f0fc;--ink:#342344;--muted:#776583;--violet:#7952bc;--violet-dark:#5e369c;--lilac:#e8ddf8;--white:#fff;--line:#ded3ec;font-family:"Avenir Next","Trebuchet MS",Arial,sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;touch-action:manipulation}button,input,textarea,a{-webkit-tap-highlight-color:transparent}button:disabled{cursor:default;opacity:.55}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #a271d7;outline-offset:4px}button svg{flex:none}svg{display:block}button:active{transform:translateY(1px)}[hidden]{display:none!important}.icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.studio{max-width:1120px;margin:auto;padding:26px 38px 36px}.site-header{display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);font-weight:750;font-size:23px;letter-spacing:-.8px}.brand-mark{display:grid;place-items:center;width:43px;height:43px;background:var(--ink);color:#eee1ff;border-radius:14px;transform:rotate(-6deg)}.brand-mark svg{width:25px;height:25px}.header-note{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}.header-note span:first-child{color:var(--violet);font-size:20px}.intro{margin:42px 0 30px;max-width:750px}.intro h1{font-size:clamp(34px,4.5vw,54px);line-height:1.05;font-weight:750;letter-spacing:-2.3px;margin:0 0 15px}.intro p{font-size:16px;line-height:1.6;color:var(--muted);margin:0;max-width:520px}.studio-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,398px);gap:50px;align-items:start}.composer{min-width:0}.field-group{margin-bottom:28px}.field-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.field-heading h2,.field-heading label{font-size:15px;font-weight:750;margin:0}.field-hint{font-size:12px;color:var(--muted)}.theme-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.theme-card{border:1.5px solid transparent;background:#eae2f5;border-radius:19px;padding:14px 3px 11px;display:flex;align-items:center;flex-direction:column;gap:9px;min-width:0;position:relative;transition:background .15s,border-color .15s}.theme-card:nth-child(2){background:#f3e1e9}.theme-card:nth-child(3){background:#f0e4ed}.theme-card:nth-child(4){background:#eee6d6}.theme-card[aria-pressed=true]{border-color:var(--violet);background:var(--white)}.theme-card[aria-pressed=true]:after{content:'✓';position:absolute;right:5px;top:5px;color:var(--violet);font-size:11px;font-weight:800}.theme-art{font-size:31px;line-height:1.25;filter:saturate(.8)}.theme-label{font-size:11px;font-weight:650;text-align:center;line-height:1.25}.input-shell{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:13px;gap:9px;padding:0 13px}.input-shell>.icon{color:#a58eb6;width:18px}.input-shell input{width:100%;min-width:0;background:transparent;border:0;padding:13px 0;color:var(--ink);font-size:14px;outline-offset:1px}.input-shell input::placeholder,textarea::placeholder{color:#a08eac}.wish-box{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:border-color .15s}.wish-box:focus-within{border-color:var(--violet)}.wish-box textarea{display:block;width:100%;height:103px;resize:vertical;min-height:90px;max-height:240px;border:0;padding:14px 15px 3px;outline:none;font-size:15px;line-height:1.55;color:var(--ink);background:transparent}.wish-meta{display:flex;align-items:center;justify-content:space-between;padding:6px 13px 10px;font-size:11px;color:var(--muted);gap:12px}.wish-meta [data-over=true]{color:#b52f59;font-weight:700}.text-button{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:var(--violet-dark);font-size:12px;font-weight:650;text-align:left}.text-button .icon{width:15px;height:15px}.suggestions{display:grid;gap:7px;margin-top:10px}.suggestion{display:flex;gap:9px;align-items:flex-start;text-align:left;font-size:12px;line-height:1.45;background:transparent;border:0;border-radius:10px;padding:7px 9px;color:var(--muted)}.suggestion:before{content:'♡';color:#a188bb;font-size:16px;line-height:1.1}.suggestion:hover{background:var(--lilac);color:var(--ink)}.palette{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.swatch{--swatch:#a17bd5;width:31px;height:31px;border-radius:50%;background:var(--swatch);border:3px solid var(--paper);box-shadow:0 0 0 1px transparent;padding:0;position:relative}.swatch[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--violet-dark)}.swatch[aria-pressed=true]:after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;color:#2c1d3c;text-shadow:0 0 3px #fff8}.color-picker{position:relative;width:31px;height:31px;display:block;background:conic-gradient(#e99cba,#c1a1ec,#94c8dd,#9bd5b4,#e9cd83,#e99cba);border:3px solid var(--paper);border-radius:50%;outline:1px dashed #bca9cd;overflow:hidden}.color-picker span{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;color:#3c2a47;pointer-events:none}.color-picker input{opacity:0;position:absolute;inset:-5px;width:42px;height:42px;cursor:pointer}.color-picker:focus-within{outline:3px solid var(--violet);outline-offset:3px}.composer-actions{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:29px}.button{border-radius:13px;padding:13px 17px;border:1px solid transparent;font-size:13px;font-weight:700;display:inline-flex;justify-content:center;align-items:center;gap:8px;line-height:1.4;min-height:47px}.button-primary{background:var(--violet);color:#fff}.button-primary:hover{background:var(--violet-dark)}.button-secondary{border-color:#d5c6e6;background:transparent;color:var(--violet-dark)}.button-secondary:hover{background:#e9dff7}.button-light{background:#fff;color:var(--ink)}.button .icon{width:18px;height:18px}.save-inline{grid-column:1/-1;width:100%}.composer-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px;min-height:20px}.draft-note{color:#9580a4;font-size:10px;line-height:1.4}.reset-button{color:#8d769e;white-space:nowrap;font-size:10px}.form-notice{font-size:12px;line-height:1.5;color:#ab3157;margin:9px 0 0;min-height:18px}.preview-column{position:sticky;top:26px;min-width:0;padding-top:3px}.preview-frame{position:relative;background:#fff;padding:10px;border-radius:30px;box-shadow:0 16px 50px #61438716}.preview-label{position:absolute;z-index:2;top:22px;left:22px;padding:6px 9px;display:flex;align-items:center;gap:6px;background:#ffffff17;color:#f4edff;border:1px solid #ffffff25;backdrop-filter:blur(8px);border-radius:20px;font-size:10px}.preview-label:before{content:'';height:5px;width:5px;background:#c7b1f8;border-radius:50%}.preview-mount{height:440px;position:relative;border-radius:22px;overflow:hidden}.preview-caption{display:flex;justify-content:space-between;gap:15px;align-items:center;margin:17px 5px 0}.preview-caption strong{display:block;font-size:13px;font-weight:650;line-height:1.5}.preview-caption small{display:block;margin-top:2px;color:var(--muted);font-size:11px;line-height:1.5}.preview-caption>span{font-family:Georgia,serif;font-style:italic;font-size:30px;color:#a889c4;transform:rotate(-12deg)}.tip{display:flex;gap:8px;align-items:flex-start;color:#967fa4;font-size:11px;line-height:1.55;margin:22px 5px 0;max-width:310px}.tip .icon{height:15px;width:15px;margin-top:1px;flex:none}.site-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;padding-top:35px;margin-top:30px;border-top:1px solid #e3d9ed;color:#aa96b8;font-size:10px}.site-footer .heart{color:#b88aaa}
+.viewer{position:relative;isolation:isolate;overflow:hidden;width:100%;height:100%;background:#160e29;color:#fff}.viewer canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.scene-title{position:absolute;z-index:1;left:22px;right:22px;top:13%;margin:0;text-align:center;color:#fff;font-family:"Avenir Next","Trebuchet MS",Arial,sans-serif;font-size:22px;font-weight:550;line-height:1.45;letter-spacing:-.4px;overflow-wrap:anywhere;pointer-events:none}.scene-dedication{position:absolute;bottom:11%;left:0;right:0;text-align:center;font-size:10px;color:#d7cae3a6;letter-spacing:.2px;pointer-events:none}.holiday{position:absolute;left:10px;right:10px;bottom:17%;text-align:center;color:#e8d6a8;font-size:11px;pointer-events:none}.viewer-toolbar,.viewer-topbar,.code-window{display:none}.viewer-full{position:fixed;inset:0;height:100dvh;min-height:300px;border-radius:0}.viewer-full .scene-title{top:max(15%,82px);font-size:clamp(24px,5vw,39px);left:max(24px,calc((100vw - 720px)/2));right:max(24px,calc((100vw - 720px)/2));line-height:1.4}.viewer-full .scene-dedication{bottom:calc(104px + env(safe-area-inset-bottom));font-size:12px}.viewer-full .holiday{bottom:calc(143px + env(safe-area-inset-bottom));font-size:12px}.viewer-full .viewer-topbar{display:flex;position:absolute;z-index:3;top:calc(16px + env(safe-area-inset-top));left:18px;right:18px;align-items:center;justify-content:space-between;gap:12px}.viewer-home{background:transparent;color:#eee4f7;border:0;display:flex;align-items:center;gap:7px;font-size:15px;font-weight:650;padding:8px 0}.viewer-home .icon{width:20px;height:20px}.viewer-controls{display:flex;gap:7px}.icon-button{display:grid;place-items:center;width:38px;height:38px;border:1px solid #ffffff24;background:#ffffff0c;color:#dfd3ed;border-radius:50%;font-size:12px}.icon-button:hover{background:#ffffff20}.icon-button .icon{width:17px;height:17px}.viewer-full .viewer-toolbar{display:flex;position:absolute;z-index:3;bottom:calc(19px + env(safe-area-inset-bottom));left:16px;right:16px;max-width:530px;margin:auto;justify-content:center;gap:8px;flex-wrap:wrap}.viewer-toolbar .button{font-size:12px;padding:12px 16px;min-height:44px;border-radius:13px}.viewer-toolbar .button-secondary{background:#ffffff13;color:#fff;border-color:#ffffff33;backdrop-filter:blur(10px)}.viewer-toolbar .button-light{background:#f6edff}.viewer-toolbar .copy-view{padding:12px}.code-window{position:absolute;z-index:2;left:18px;right:18px;bottom:calc(164px + env(safe-area-inset-bottom));max-width:520px;margin:auto;background:#0c0915ee;border:1px solid #ffffff24;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px #0005}.viewer-full .code-window:not([hidden]){display:block}.code-bar{color:#9f8daf;padding:9px 13px;border-bottom:1px solid #ffffff12;font-size:10px;display:flex;justify-content:space-between;align-items:center}.code-dots{color:#cc8caa;letter-spacing:2px;margin-right:8px}.code-window pre{margin:0;padding:13px;color:#d5b9ee;font:11px/1.7 Menlo,Consolas,monospace;max-height:170px;overflow:auto}.code-note{font-size:9px;color:#82718e}.toast{position:fixed;z-index:30;left:20px;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));margin:auto;max-width:450px;border:1px solid #ffffff20;border-radius:14px;background:#342344f5;color:#fff;padding:12px 16px;text-align:center;font-size:12px;line-height:1.5;box-shadow:0 5px 30px #0002;pointer-events:none}.is-viewing .toast{bottom:calc(85px + env(safe-area-inset-bottom))}.link-dialog{border:1px solid var(--line);border-radius:22px;padding:24px;width:min(90vw,440px);background:var(--paper);color:var(--ink)}.link-dialog::backdrop{background:#291a3d80;backdrop-filter:blur(4px)}.link-dialog h2{margin:0 0 10px;font-size:21px}.link-dialog p{font-size:13px;color:var(--muted);line-height:1.5}.link-dialog input{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:15px;color:var(--ink);background:#fff}.link-dialog .button{width:100%}.is-viewing{overflow:hidden;background:#160e29}
+@media(min-width:1200px){.studio{padding-top:32px}.intro{margin-top:51px;margin-bottom:35px}.studio-content{gap:65px}}
+@media(max-width:760px){.studio{padding:19px 22px 25px}.header-note{font-size:11px}.brand{font-size:21px}.brand-mark{width:37px;height:37px;border-radius:12px}.brand-mark svg{width:23px;height:23px}.intro{margin:30px 0 23px}.intro h1{font-size:37px;letter-spacing:-1.7px;max-width:330px;line-height:1.06}.intro p{font-size:13px;line-height:1.55;max-width:350px}.studio-content{grid-template-columns:minmax(0,1fr);gap:26px}.preview-column{position:static;order:-1;padding:0}.preview-frame{padding:7px;border-radius:23px;box-shadow:0 12px 35px #61438711}.preview-mount{height:300px;border-radius:17px}.preview-label{top:17px;left:17px;font-size:9px}.preview-caption{margin-top:10px}.preview-caption strong{font-size:12px}.preview-caption small{font-size:10px}.preview-caption>span{font-size:26px}.preview-column .tip{display:none}.scene-title{top:12%;font-size:19px;left:20px;right:20px}.scene-dedication{bottom:7%;font-size:9px}.holiday{bottom:14%;font-size:10px}.field-group{margin-bottom:23px}.theme-card{padding:13px 4px 11px}.theme-art{font-size:29px}.theme-label{font-size:11px}.field-heading h2,.field-heading label{font-size:14px}.composer-actions{margin-top:24px;grid-template-columns:1fr auto}.button{padding:13px 14px;font-size:12px}.site-footer{padding-top:20px;margin-top:24px;font-size:9px}.viewer-full .scene-title{top:max(15%,82px);font-size:27px}.viewer-full .scene-dedication{bottom:calc(108px + env(safe-area-inset-bottom))}.viewer-full .holiday{bottom:calc(139px + env(safe-area-inset-bottom))}.viewer-toolbar .button{padding:12px;font-size:11px}.code-window{bottom:calc(163px + env(safe-area-inset-bottom))}}
+@media(max-width:350px){.studio{padding-left:15px;padding-right:15px}.header-note{display:none}.intro h1{font-size:33px}.theme-grid{gap:6px}.theme-label{font-size:10px}.preview-mount{height:275px}.composer-actions{grid-template-columns:1fr}.composer-actions .button{width:100%}.viewer-toolbar .button{font-size:10px;padding:11px 9px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div id="title"></div>
-<div id="holiday" hidden></div>
-<div id="win"><div id="bar">🔴 🟡 🟢 &nbsp;yalynka.py — main()</div><pre id="code"></pre></div>
-<div id="tools" hidden><button id="editButton">🎨 Змінити</button><button id="shareButton">Поділитися</button><button id="saveButton" hidden>💾 Зберегти</button></div>
-<div id="editor" hidden>
-  <div class="panel">
-    <h1>Своя листівка 🎨</h1>
-    <label>Анімація
-      <select id="theme"><option value="ny">🎄 Ялинка</option><option value="love">❤️ Серце</option><option value="rose">🌹 Троянда</option></select>
-    </label>
-    <label>Твоє побажання
-      <textarea id="wishInput" maxlength="80" placeholder="Наприклад, Олю, бажаю тобі здійснення мрій!"></textarea>
-    </label>
-    <div>Колір анімації та фону</div>
-    <div class="colors">
-      <button type="button" data-color="#ff638e" style="background:#ff638e" aria-label="Рожевий"></button>
-      <button type="button" data-color="#69d8a2" style="background:#69d8a2" aria-label="Зелений"></button>
-      <button type="button" data-color="#69b9ff" style="background:#69b9ff" aria-label="Блакитний"></button>
-      <button type="button" data-color="#ffd45c" style="background:#ffd45c" aria-label="Золотий"></button>
-      <button type="button" data-color="#ffffff" style="background:#ffffff" aria-label="Білий"></button>
-      <input id="colorInput" type="color" value="#ff638e" aria-label="Свій колір">
-    </div>
-    <button id="preview">Переглянути листівку ✨</button>
-    <div id="notice" role="status"></div>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6M4 17l5-5m11 5-5-5"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3ZM20 2v4m-2-2h4"/></symbol>
+<symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="m21 3-7 18-4-7-7-4L21 3ZM10 14 21 3"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 8 3 3m13 5 5-5M8 16l-5 5m13-5 5 5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="m16 3 5 5-12 12-6 1 1-6L16 3ZM13 6l5 5"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8V4Z"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h13l3 3v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2ZM7 3v6h10V3M7 21v-8h10v8"/></symbol>
+</defs></svg>
+<main class="studio" id="editor">
+  <header class="site-header"><a class="brand" href="#" id="brandHome" aria-label="Для тебе — створити листівку"><span class="brand-mark"><svg class="icon"><use href="#i-envelope"/></svg></span>Для тебе</a><div class="header-note"><span aria-hidden="true">✧</span><span>теплі слова оживають</span></div></header>
+  <div class="intro"><h1>Є привід.<br>Є теплі слова.</h1><p>Збери маленьку листівку для великої усмішки.<br>Обери настрій, додай своє — і даруй.</p></div>
+  <div class="studio-content">
+    <section class="composer" aria-label="Редактор листівки">
+      <div class="field-group"><div class="field-heading"><h2>Який сьогодні привід?</h2><span class="field-hint">обери настрій</span></div><div class="theme-grid" role="group" aria-label="Тема листівки">
+        <button class="theme-card" type="button" data-theme="ny" aria-pressed="true"><span class="theme-art" aria-hidden="true">🎄</span><span class="theme-label">Новий рік</span></button>
+        <button class="theme-card" type="button" data-theme="love" aria-pressed="false"><span class="theme-art" aria-hidden="true">💗</span><span class="theme-label">Про любов</span></button>
+        <button class="theme-card" type="button" data-theme="rose" aria-pressed="false"><span class="theme-art" aria-hidden="true">🌷</span><span class="theme-label">Просто так</span></button>
+        <button class="theme-card" type="button" data-theme="bday" aria-pressed="false"><span class="theme-art" aria-hidden="true">🎂</span><span class="theme-label">День народження</span></button>
+      </div><select id="theme" hidden aria-label="Тема"><option value="ny">Новий рік</option><option value="love">Любов</option><option value="rose">Троянда</option><option value="bday">День народження</option></select></div>
+      <div class="field-group"><div class="field-heading"><label for="nameInput">Кому ця усмішка?</label><span class="field-hint">необов’язково</span></div><div class="input-shell"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg><input id="nameInput" type="text" maxlength="30" placeholder="Наприклад, Олю" autocomplete="off"></div></div>
+      <div class="field-group"><div class="field-heading"><label for="wishInput">Твої теплі слова</label><button type="button" class="text-button" id="inspireButton"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>Надихни мене</button></div><div class="wish-box"><textarea id="wishInput" rows="3" aria-describedby="charCount formNotice" placeholder="Що хочеться сказати цій людині?"></textarea><div class="wish-meta"><span>Маленьке повідомлення. Великі емоції.</span><span id="charCount">0 / 80</span></div></div><div class="suggestions" id="suggestions" aria-label="Готові побажання"></div></div>
+      <div class="field-group"><div class="field-heading"><h2>Відтінок твого настрою</h2><span class="field-hint" id="colorName">м’ятний</span></div><div class="palette" role="group" aria-label="Колір анімації">
+        <button type="button" class="swatch" data-color="#b49aeb" data-label="Лавандовий" style="--swatch:#b49aeb" aria-label="Лавандовий" aria-pressed="false"></button><button type="button" class="swatch" data-color="#ed91ae" data-label="Рожевий" style="--swatch:#ed91ae" aria-label="Рожевий" aria-pressed="false"></button><button type="button" class="swatch" data-color="#78cba6" data-label="М’ятний" style="--swatch:#78cba6" aria-label="М’ятний" aria-pressed="false"></button><button type="button" class="swatch" data-color="#85bced" data-label="Блакитний" style="--swatch:#85bced" aria-label="Блакитний" aria-pressed="false"></button><button type="button" class="swatch" data-color="#edc66e" data-label="Золотий" style="--swatch:#edc66e" aria-label="Золотий" aria-pressed="false"></button><button type="button" class="swatch" data-color="#ffffff" data-label="Білий" style="--swatch:#ffffff" aria-label="Білий" aria-pressed="false"></button><label class="color-picker"><span aria-hidden="true">+</span><input id="colorInput" type="color" value="#78cba6" aria-label="Обрати свій колір"></label>
+      </div></div>
+      <div class="composer-actions"><button type="button" class="button button-primary" id="preview"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg>Відкрити листівку</button><button type="button" class="button button-secondary" data-action="share"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>Подарувати</button><button type="button" class="button button-secondary save-inline" data-action="save" hidden><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>Зберегти в боті</button></div>
+      <div class="composer-bottom"><span class="draft-note" id="draftNote">Чернетка залишиться на цьому пристрої</span><button type="button" class="text-button reset-button" id="resetButton">Почати заново</button></div><p id="formNotice" class="form-notice" role="status"></p>
+    </section>
+    <aside class="preview-column" aria-label="Попередній перегляд"><div class="preview-frame"><span class="preview-label">Так виглядатиме твоя листівка</span><div id="previewMount" class="preview-mount"></div></div><div class="preview-caption"><div><strong id="previewCaption">Трохи новорічної магії</strong><small>Створено тобою. Подаровано з теплом.</small></div><span aria-hidden="true">з любов’ю</span></div><div class="tip"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg><span>Торкнись листівки — з’являться іскри. Усі слова й кольори вже всередині твого посилання.</span></div></aside>
   </div>
-</div>
+  <footer class="site-footer"><span>Для тих, кому хочеться сказати більше.</span><span>Зроблено з <span class="heart" aria-label="любов’ю">♡</span></span></footer>
+</main>
+<section id="viewer" class="viewer" aria-label="Листівка"><canvas id="c" aria-label="Анімована листівка"></canvas><h2 class="scene-title" id="title"></h2><div class="holiday" id="holiday" hidden></div><div class="scene-dedication">маленька листівка — багато тепла ♡</div><div class="viewer-topbar"><button type="button" class="viewer-home" id="viewerHome"><svg class="icon" aria-hidden="true"><use href="#i-envelope"/></svg>Для тебе</button><div class="viewer-controls"><button type="button" class="icon-button" id="codeButton" aria-label="Показати декоративний код" aria-pressed="false">&lt;/&gt;</button><button type="button" class="icon-button" id="pauseButton" aria-label="Призупинити анімацію" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button></div></div><div class="code-window" id="win" hidden><div class="code-bar"><span><span class="code-dots" aria-hidden="true">● ● ●</span><span id="bar">yalynka.py</span></span><span class="code-note">декоративний код</span></div><pre id="code"></pre></div><div class="viewer-toolbar" id="tools"><button type="button" class="button button-secondary" id="editButton"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>Створити свою</button><button type="button" class="button button-light" id="shareButton" data-action="share"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>Поділитися</button><button type="button" class="button button-secondary copy-view" id="copyButton" data-action="copy" aria-label="Копіювати посилання"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button><button type="button" class="button button-secondary" data-action="save" id="saveButton" hidden>Зберегти в боті</button></div></section>
+<div id="toast" class="toast" role="status" hidden></div>
+<dialog id="linkDialog" class="link-dialog"><h2>Твоя листівка готова</h2><p>Скопіюй посилання та надішли його близькій людині.</p><label for="linkOutput" class="sr-only">Посилання на листівку</label><input id="linkOutput" type="text" readonly><button type="button" class="button button-primary" id="closeDialog">Готово</button></dialog>
 <script>
-// ===== ТУТ МОЖНА МІНЯТИ =====
-const TITLE = "для тебе:";
-// ============================
+'use strict';
+const APP_URL = 'https://t.me/pozdraw1_bot/yalynka';
+const DRAFT_KEY = 'dlia-tebe:draft:v2';
+const MAX_WISH = 80, MAX_BYTES = 375;
 const THEMES = {
-  ny:   {wish: "З Новим роком!", word: "щастя",  bg: "#050b1a", file: "yalynka.py"},
-  love: {wish: "З Днем закоханих!", word: "кохаю", bg: "#1a0510", file: "love.py"},
-  rose: {wish: "Ця троянда для вас 🌹", word: "для тебе", bg: "#170309", file: "rose.py"}
+  ny:{label:'Новий рік',wish:'Нехай новий рік принесе затишок, щасливі миті та здійснення мрій! ✨',word:'щастя',color:'#78cba6',file:'yalynka.py',caption:'Трохи новорічної магії'},
+  love:{label:'Про любов',wish:'З тобою навіть звичайний день стає особливим. Люблю тебе! ♡',word:'кохаю',color:'#ed91ae',file:'love.py',caption:'Слова, від яких тепліше'},
+  rose:{label:'Просто так',wish:'Ця квітка для тебе. Просто тому, що ти робиш світ кращим 🌹',word:'длятебе',color:'#ed91ae',file:'rose.py',caption:'Без приводу. Від усього серця.'},
+  bday:{label:'День народження',wish:'З днем народження! Бажаю сміливих мрій і щастя у кожному дні 🎂',word:'мрії',color:'#b49aeb',file:'birthday.py',caption:'Загадай щось неймовірне'}
 };
-const tg = window.Telegram && Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
-
-// посилання виду ?startapp=ny_<ім'я в base64>
-let start = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ||
-  new URLSearchParams(location.search).get('startapp') || "ny";
-function decodeCard(code) {
-  const raw = code.replace(/-/g, '+').replace(/_/g, '/');
-  return new TextDecoder().decode(Uint8Array.from(atob(raw), ch => ch.charCodeAt(0)));
-}
-function encodeCard(value) {
-  const bytes = new TextEncoder().encode(value);
-  return btoa(Array.from(bytes, b => String.fromCharCode(b)).join(''))
-    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-let translated = null;
-if (start.startsWith('l1_')) {
-  try {
-    const data = JSON.parse(decodeCard(start.slice(3)));
-    if (Object.hasOwn(THEMES, data.k) && ['en', 'pl', 'ru'].includes(data.l)) {
-      translated = data;
-      start = data.k;
-    }
-  } catch (e) {}
-}
-const cut = start.indexOf('_');
-let kind = cut < 0 ? start : start.slice(0, cut);
-let custom = null;
-if (kind === 'v1' && cut > 0) {
-  try {
-    const data = JSON.parse(decodeCard(start.slice(cut + 1)));
-    if (Object.hasOwn(THEMES, data.k) && typeof data.w === 'string' &&
-        typeof data.c === 'string' && /^#[0-9a-f]{6}$/i.test(data.c)) {
-      custom = {k: data.k, w: data.w.slice(0, 80), c: data.c};
-    }
-  } catch (e) {}
-  kind = custom ? custom.k : 'ny';
-}
-if (!Object.hasOwn(THEMES, kind)) kind = 'ny';
-const T = {...THEMES[kind]};
-let WORD = T.word;
-if (translated) {
-  const wishes = {
-    en: {ny: "Happy New Year!", love: "Happy Valentine's Day!", rose: "This rose is for you"},
-    ru: {ny: "С Новым годом!", love: "С Днём святого Валентина!", rose: "Эта роза для тебя"},
-    pl: {ny: "Szczęśliwego Nowego Roku!", love: "Walentynki!", rose: "Ta róża jest dla Ciebie"}
-  };
-  T.wish = (translated.n ? translated.n + ', ' : '') + wishes[translated.l][kind];
-}
-let WISH = T.wish + " ✨";
-function hueOf(hex) {
-  const [r,g,b] = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)/255);
-  const max = Math.max(r,g,b), min = Math.min(r,g,b), d = max-min;
-  if (!d) return 0;
-  return ((max === r ? (g-b)/d : max === g ? (b-r)/d+2 : (r-g)/d+4)*60+360)%360;
-}
-let accentHue = null, whiteAccent = false;
-const saturation = normal => whiteAccent ? 0 : normal;
-function applyCustom(data) {
-  accentHue = hueOf(data.c);
-  whiteAccent = data.c.toLowerCase() === "#ffffff";
-  T.bg = whiteAccent ? '#101014' : 'hsl(' + accentHue + ' 45% 7%)';
-  WISH = data.w || T.wish + ' ✨';
-  document.body.style.background = T.bg;
-}
-if (custom) applyCustom(custom);
-else if (cut > 0 && start.slice(0, cut) !== 'edit') {
-  try {
-    WISH = decodeCard(start.slice(cut + 1)) + ", " + (kind === 'rose' ? "ця троянда для вас 🌹" : T.wish[0].toLowerCase() + T.wish.slice(1) + " ✨");
-  } catch (e) {}
-}
-document.body.style.background = T.bg;
-document.getElementById('bar').textContent = "🔴 🟡 🟢   " + T.file + " — main()";
-
-const c = document.getElementById('c'), x = c.getContext('2d');
-let W, H, tree = [], sparks = [], rockets = [], snow = [];
-const rnd = (a, b) => a + Math.random() * (b - a);
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const skyStars = Array.from({length: 65}, () => ({
-  x: Math.random(), y: Math.random() * .65, r: rnd(.5, 1.6), phase: rnd(0, 6.28)
-}));
-const holiday = document.getElementById('holiday');
-let lastHolidaySecond = -1;
-
-function updateHoliday() {
-  const now = new Date();
-  const second = Math.floor(now.getTime() / 1000);
-  if (second === lastHolidaySecond) return;
-  lastHolidaySecond = second;
-  const month = now.getMonth(), year = now.getFullYear();
-  if (month === 11 && now.getDate() === 31) {
-    const remaining = Math.max(0, Math.ceil((new Date(year + 1, 0, 1) - now) / 1000));
-    const pad = n => String(n).padStart(2, '0');
-    holiday.textContent = (translated?.l === 'en' ? 'Until New Year ' : translated?.l === 'ru' ? 'До Нового года ' : translated?.l === 'pl' ? 'Do Nowego Roku ' : 'До Нового року ') + pad(Math.floor(remaining / 3600)) + ':' +
-      pad(Math.floor(remaining / 60) % 60) + ':' + pad(remaining % 60);
-  } else if (month === 0 && now.getDate() <= 7) {
-    holiday.textContent = translated?.l === 'en' ? 'Happy New Year ' + year + ' ✨' : translated?.l === 'ru' ? 'С Новым ' + year + ' годом ✨' : translated?.l === 'pl' ? 'Szczęśliwego Nowego Roku ' + year + ' ✨' : 'З Новим ' + year + ' роком ✨';
-  } else {
-    holiday.textContent = '✨ ' + (month === 11 ? year + 1 : translated?.l === 'en' ? 'Holiday card' : translated?.l === 'pl' ? 'Kartka świąteczna' : 'Святкова листівка') + ' ✨';
-  }
-}
-
-// Північне сяйво, зорі та засніжені пагорби.
-function winterSky(t) {
-  const time = reducedMotion ? 0 : t;
-  x.save();
-  for (let band = 0; band < 3; band++) {
-    const y = H * (.18 + band * .075);
-    const glow = x.createLinearGradient(0, y - H * .12, 0, y + H * .12);
-    const hue = accentHue === null ? 155 + band * 32 : accentHue;
-    const sat = whiteAccent ? 0 : 75;
-    glow.addColorStop(0, 'hsla(' + hue + ',' + sat + '%,60%,0)');
-    glow.addColorStop(.5, 'hsla(' + hue + ',' + sat + '%,60%,.12)');
-    glow.addColorStop(1, 'hsla(' + hue + ',' + sat + '%,60%,0)');
-    x.fillStyle = glow;
-    x.beginPath();
-    x.moveTo(0, y - H * .12);
-    for (let i = 0; i <= 24; i++) {
-      const u = i / 24;
-      x.lineTo(u * W, y - H * .12 + Math.sin(u * 6 + time * .3 + band) * H * .035);
-    }
-    x.lineTo(W, y + H * .12); x.lineTo(0, y + H * .12);
-    x.closePath(); x.fill();
-  }
-  for (const s of skyStars) {
-    x.globalAlpha = .5 + .4 * Math.sin(time * 1.5 + s.phase);
-    x.fillStyle = '#fff';
-    x.beginPath(); x.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); x.fill();
-  }
-  x.globalAlpha = 1;
-  for (let layer = 0; layer < 2; layer++) {
-    const y = H * (.73 + layer * .035);
-    x.fillStyle = layer ? '#d6e6f2' : '#718da8';
-    x.globalAlpha = layer ? .55 : .48;
-    x.beginPath(); x.moveTo(0, H);
-    for (let i = 0; i <= 24; i++) {
-      const u = i / 24;
-      x.lineTo(u * W, y + Math.sin(u * 8 + layer * 2) * H * .018);
-    }
-    x.lineTo(W, H); x.closePath(); x.fill();
-  }
-  x.restore();
-}
-
-function treeLights(t) {
-  const h = Math.min(H * .52, W * 1.25), radius = h * .36;
-  for (let i = 0; i < 110; i++) {
-    const k = .12 + .84 * i / 109, a = k * Math.PI * 12;
-    if (Math.sin(a) < 0) continue;
-    const px = W / 2 + Math.cos(a) * radius * k * .83;
-    const py = tree.top + k * h;
-    const light = reducedMotion ? .9 : .55 + .4 * Math.sin(t * 3 + i * .7);
-    x.globalAlpha = light;
-    x.fillStyle = whiteAccent ? '#fff' : '#ffdf82';
-    x.beginPath(); x.arc(px, py, 2.3, 0, Math.PI * 2); x.fill();
-  }
-  x.globalAlpha = 1;
-}
-
-function resize() {
-  const d = Math.min(devicePixelRatio || 1, 2);
-  W = innerWidth; H = innerHeight;
-  c.width = W * d; c.height = H * d;
-  x.setTransform(d, 0, 0, d, 0, 0);
-  build();
-}
-
-// точки ялинки в 3D
-function build() {
-  tree = [];
-  snow = Array.from({length: 80}, () => ({x: rnd(0, W), y: rnd(0, H), v: rnd(.3, 1), s: rnd(.8, 2)}));
-  if (kind !== 'ny') { buildShape(); return; }
-  const h = Math.min(H * .52, W * 1.25), top = H * .17, R = h * .36;
-  for (let i = 0; i < 1500; i++) {
-    const k = Math.sqrt(Math.random());          // 0 верхівка, 1 низ
-    const tier = .68 + .32 * ((k * 5) % 1);      // яруси
-    const r = R * k * tier * rnd(.75, 1);
-    const toy = Math.random() < .06;
-    tree.push({r, a: rnd(0, 6.283), y: top + k * h, toy,
-      col: accentHue !== null ? `hsl(${accentHue + rnd(-12,12)},${saturation(75)}%,${whiteAccent ? (toy ? 95 : rnd(55,85)) : (toy ? 70 : rnd(25,50))}%)` : toy ? ['#ff4d5e','#ffd23f','#4dc3ff','#ff7be5'][i % 4] : `hsl(${rnd(130,155)},65%,${rnd(24,48)}%)`,
-      ch: WORD[i % WORD.length], d: k * 2.5 + rnd(0, .5)});
-  }
-  for (let i = 0; i < 60; i++) tree.push({r: rnd(0, R * .09), a: rnd(0, 6.283),
-    y: top + h + rnd(0, h * .11), col: whiteAccent ? '#dedee5' : '#8a5a34', ch: '█', d: 2.8});
-  tree.top = top;
-}
-
-// серце і троянда з літер
-function buildShape() {
-  const R = Math.min(W * .42, H * .23);
-  if (kind === 'love') {
-    for (let i = 0; i < 1400; i++) {
-      const a = rnd(0, 6.283), k = Math.pow(Math.random(), .3);
-      const px = 16 * Math.sin(a) ** 3;
-      const py = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a));
-      tree.push({x: px / 16 * R * k, y: py / 16 * R * k, ch: WORD[i % WORD.length],
-        col: `hsl(${(accentHue === null ? rnd(335, 358) : accentHue + rnd(-12,12))},${saturation(90)}%,${whiteAccent ? 65 + 25 * k : 35 + 35 * k + rnd(-8, 8)}%)`, d: rnd(0, 3)});
-    }
-  } else {
-    // шари пелюсток від зовнішніх до внутрішніх
-    [[7, 1], [6, .8], [5, .62], [5, .45], [4, .3], [3, .17]].forEach(([n, len], layer) => {
-      for (let j = 0; j < n; j++) {
-        const a0 = j / n * 6.283 + layer * .7;
-        for (let i = 0; i < 90 - layer * 8; i++) {
-          const v = rnd(-1, 1), edge = i % 3 === 0;
-          const u = edge ? 1 : Math.sqrt(Math.random());
-          const a = a0 + v * 3.6 / n;
-          const r = R * len * u * (1 - .16 * v * v);
-          tree.push({x: Math.cos(a) * r, y: Math.sin(a) * r, ch: WORD.replace(' ', '')[i % 6],
-            col: `hsl(${(accentHue === null ? rnd(345, 356) : accentHue + rnd(-12,12))},${saturation(80)}%,${whiteAccent ? (edge ? 95 : 55 + 30 * u) : (edge ? 66 : 18 + 26 * u + layer * 3)}%)`,
-            d: (5 - layer) * .5 + u * .5, layer});
-        }
-      }
-    });
-  }
-}
-
-const floaters = Array.from({length: 22}, () => ({x: Math.random(), y: Math.random(), v: rnd(.0006, .002), s: rnd(10, 22), p: rnd(0, 6)}));
-function drawShape(t, f) {
-  x.textAlign = 'center'; x.textBaseline = 'middle';
-  for (const p of floaters) {
-    p.y += (kind === 'love' ? -p.v : p.v) * f;
-    p.y = (p.y + 1) % 1;
-    x.globalAlpha = .5; x.fillStyle = whiteAccent ? '#ffffff' : '#ff5c7a'; x.font = p.s + 'px serif';
-    x.fillText(kind === 'love' ? '♥' : '❀', p.x * W + Math.sin(t + p.p) * 14, p.y * H);
-  }
-  x.globalAlpha = 1; x.font = 'bold 10px monospace';
-  const cy = H * .42, turn = kind === 'rose' ? t * .15 : 0;
-  const beat = kind === 'love' ? 1 + .05 * Math.pow(Math.sin(t * 3), 6) : 1;
-  const cos = Math.cos(turn), sin = Math.sin(turn);
-  for (const p of tree) {
-    if (t < p.d) continue;
-    x.fillStyle = p.col;
-    x.fillText(p.ch, W / 2 + (p.x * cos - p.y * sin) * beat, cy + (p.x * sin + p.y * cos) * beat);
-  }
-  x.textBaseline = 'alphabetic';
-}
-
-function launch() {
-  rockets.push({x: rnd(W * .1, W * .9), y: H * .75, ty: rnd(H * .08, H * .38), hue: accentHue === null ? rnd(0, 360) : accentHue + rnd(-20,20)});
-}
-function boom(px, py, hue) {
-  for (let i = 0; i < 70; i++) {
-    const a = rnd(0, 6.283), v = Math.sqrt(Math.random()) * 4;
-    sparks.push({x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, hue: hue + rnd(-20, 20)});
-  }
-  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-}
-addEventListener('pointerdown', e => boom(e.clientX, e.clientY, rnd(0, 360)));
-
-function star(px, py, r) {
-  x.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .45 : r;
-    x.lineTo(px + Math.cos(a) * q, py + Math.sin(a) * q);
-  }
-  x.fillStyle = whiteAccent ? '#ffffff' : '#ffd84a'; x.shadowColor = x.fillStyle; x.shadowBlur = 25; x.fill(); x.shadowBlur = 0;
-}
-
-const t0 = performance.now();
-let last = t0, next = 3.2;
-function frame(now) {
-  const t = (now - t0) / 1000, f = Math.min((now - last) / 16.7, 3);
-  last = now;
-  x.fillStyle = T.bg; x.fillRect(0, 0, W, H);
-  holiday.hidden = kind !== 'ny';
-  if (kind !== 'ny') {
-    drawShape(t, f);
-    requestAnimationFrame(frame);
-    return;
-  }
-
-  updateHoliday();
-  winterSky(t);
-  x.fillStyle = '#ffffff99';
-  for (const s of snow) {
-    s.y = (s.y + s.v * f) % H;
-    x.fillRect(s.x + Math.sin(t + s.y / 40) * 6, s.y, s.s, s.s);
-  }
-
-  x.font = 'bold 10px monospace'; x.textAlign = 'center';
-  const pts = tree.map(p => ({p, z: Math.sin(p.a + t * .6), px: W / 2 + Math.cos(p.a + t * .6) * p.r}))
-                  .sort((a, b) => a.z - b.z);
-  for (const {p, z, px} of pts) {
-    if (t < p.d) continue;
-    x.globalAlpha = .55 + .45 * (z + 1) / 2;
-    x.fillStyle = p.col;
-    if (p.toy) {
-      x.globalAlpha *= .7 + .3 * Math.sin(t * 4 + p.a * 7);
-      x.beginPath(); x.arc(px, p.y, 3.2, 0, 6.283); x.fill();
-    } else x.fillText(p.ch, px, p.y);
-  }
-  x.globalAlpha = 1;
-  treeLights(t);
-  if (t > 2.8) star(W / 2, tree.top - 6, 13 + Math.sin(t * 3) * 2);
-
-  if (t > next) { launch(); if (Math.random() < .35) launch(); next = t + rnd(.4, 1); }
-  x.globalCompositeOperation = 'lighter';
-  rockets = rockets.filter(r => {
-    r.y -= 7 * f;
-    x.fillStyle = `hsl(${r.hue},${saturation(100)}%,80%)`; x.fillRect(r.x, r.y, 2, 10);
-    if (r.y > r.ty) return true;
-    boom(r.x, r.y, r.hue); return false;
-  });
-  sparks = sparks.filter(s => {
-    s.vy += .035 * f; s.vx *= .985; s.vy *= .985;
-    s.x += s.vx * f; s.y += s.vy * f; s.life -= .014 * f;
-    if (s.life <= 0) return false;
-    x.strokeStyle = `hsla(${s.hue},${saturation(100)}%,${whiteAccent ? 90 : 65}%,${s.life})`; x.lineWidth = 2;
-    x.beginPath(); x.moveTo(s.x, s.y); x.lineTo(s.x - s.vx * 3, s.y - s.vy * 3); x.stroke();
-    return true;
-  });
-  x.globalCompositeOperation = 'source-over';
-  requestAnimationFrame(frame);
-}
-
-function type(el, text, speed, after) {
-  let i = 0;
-  const id = setInterval(() => {
-    el.textContent = text.slice(0, ++i);
-    el.scrollTop = el.scrollHeight;
-    if (i >= text.length) { clearInterval(id); if (after) after(); }
-  }, speed);
-}
-const title = document.getElementById('title');
-if (custom) title.textContent = WISH;
-else type(title, TITLE, 120, () => setTimeout(() => { if (accentHue === null) title.textContent = WISH; }, 5000));
+const WISHES = {
+  ny:['Нехай новий рік принесе затишок, щасливі миті та здійснення мрій! ✨','Більше обіймів, добрих новин і приводів усміхатися. З Новим роком! 🎄','Нехай усе хороше примножується, а поруч завжди будуть свої люди ♡'],
+  love:['З тобою навіть звичайний день стає особливим. Люблю тебе! ♡','Ти — моє улюблене місце у цьому світі. Обіймаю міцно 💗','Дякую, що ти є. З тобою в моєму житті більше світла ✨'],
+  rose:['Ця квітка для тебе. Просто тому, що ти робиш світ кращим 🌹','Маленьке нагадування: ти чудова людина. Бережи себе ♡','Нехай сьогодні трапиться щось добре. Усміхнися, це тобі 🌷'],
+  bday:['З днем народження! Бажаю сміливих мрій і щастя у кожному дні 🎂','Загадай бажання! Нехай життя приємно дивує, а мрії здійснюються ✨','Твій день — твоя магія. Бажаю любові, пригод і безлічі щасливих митей!']
+};
+const TRANSLATIONS = {
+  en:{ny:'Happy New Year! 🎄✨',love:"Happy Valentine's Day! ❤️",rose:'This rose is for you 🌹',bday:'Happy birthday! May your wishes come true 🎂'},
+  ru:{ny:'С Новым годом! 🎄✨',love:'С Днём святого Валентина! ❤️',rose:'Эта роза для тебя 🌹',bday:'С днём рождения! Пусть мечты сбываются 🎂'},
+  pl:{ny:'Szczęśliwego Nowego Roku! 🎄✨',love:'Walentynki! ❤️',rose:'Ta róża jest dla Ciebie 🌹',bday:'Wszystkiego najlepszego! 🎂'},
+  uk:{ny:'З Новим роком! 🎄✨',love:'З Днем закоханих! ❤️',rose:'Ця троянда для тебе 🌹',bday:'З днем народження! Нехай здійснюються мрії 🎂'}
+};
 const CODE = {
-ny: `import random
-
-def tree(height):
-    for i in range(height):
-        spaces = " " * (height - i)
-        print(spaces + "*" * (2 * i + 1))
-
-def firework(sky):
-    x = random.randint(0, sky.width)
-    color = random.choice(COLORS)
-    sky.boom(x, color, sparks=70)
-
-def main():
-    tree(12)
-    while True:
-        firework(sky)
-        print("З Новим роком!")
-
-main()`,
-love: `import math
-
-def heart(t):
-    x = 16 * math.sin(t) ** 3
-    y = 13 * math.cos(t) - 5 * math.cos(2 * t)
-    return x, y
-
-def main():
-    for i in range(1400):
-        draw(heart(i), "кохаю")
-    while True:
-        beat()
-
-main()`,
-rose: `import math
-
-LAYERS = [7, 6, 5, 5, 4, 3]
-
-def petal(layer, i):
-    angle = 2 * math.pi * i / LAYERS[layer]
-    return math.cos(angle), math.sin(angle)
-
-def main():
-    for layer, count in enumerate(LAYERS):
-        for i in range(count):
-            bloom(petal(layer, i), "для тебе")
-
-main()`
+  ny:'def greeting():\n    tree = grow("щастя")\n    tree.add_lights("тепло")\n    sky.sparkle()\n    return "З Новим роком!"',
+  love:'def love():\n    for moment in together:\n        heart.beat("кохаю")\n    return "Ти — моя особлива людина"',
+  rose:'def for_you():\n    flower = bloom("для тебе")\n    flower.add("трохи ніжності")\n    return flower',
+  bday:'def birthday():\n    cake.light_candles(3)\n    wish = make_a_wish()\n    confetti.celebrate()\n    return wish.come_true()'
 };
-type(document.getElementById('code'), CODE[kind], 35);
-
-// Події надсилаються, коли мініапка відкрита через /app на сервері бота.
-function usage(event, cardKind = kind) {
-  if (location.pathname !== '/app') return;
-  fetch('/events', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({event, kind: cardKind}),
-    keepalive: true
-  }).catch(() => {});
+const $ = id => document.getElementById(id);
+const tg = window.Telegram && window.Telegram.WebApp;
+// KeyboardButton launches may have empty initData; platform still identifies Telegram.
+const inTelegram = !!(tg && typeof tg.platform === 'string' && tg.platform !== 'unknown');
+try { tg?.ready(); tg?.expand(); } catch (_) {}
+const query = new URLSearchParams(location.search);
+const editorMode = query.get('mode') === 'edit';
+const start = tg?.initDataUnsafe?.start_param || query.get('startapp') || '';
+const charLength = value => Array.from(value).length;
+const shorten = (value,length) => Array.from(value).slice(0,length).join('');
+function encodeCard(value) {return btoa(Array.from(new TextEncoder().encode(value),b=>String.fromCharCode(b)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function decodeCard(value) {const raw=value.replace(/-/g,'+').replace(/_/g,'/');return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(raw),c=>c.charCodeAt(0)));}
+function validCard(data) {return !!data && Object.hasOwn(THEMES,data.k) && typeof data.w==='string' && data.w.trim().length>0 && charLength(data.w)<=MAX_WISH && typeof data.c==='string' && /^#[\da-f]{6}$/i.test(data.c) && new TextEncoder().encode(JSON.stringify({k:data.k,w:data.w,c:data.c})).length<=MAX_BYTES;}
+let badLink = false;
+function parseStart() {
+  if(!start || start==='edit')return null;
+  try {
+    if(start.startsWith('v1_')){const data=JSON.parse(decodeCard(start.slice(3)));if(!validCard(data))throw Error();return {k:data.k,w:data.w,c:data.c};}
+    if(start.startsWith('l1_')){const d=JSON.parse(decodeCard(start.slice(3)));if(!Object.hasOwn(THEMES,d.k)||!Object.hasOwn(TRANSLATIONS,d.l))throw Error();const n=typeof d.n==='string'?shorten(d.n,30):'';return {k:d.k,w:shorten((n?n+', ':'')+TRANSLATIONS[d.l][d.k],80),c:THEMES[d.k].color};}
+    const split=start.indexOf('_'),k=split<0?start:start.slice(0,split);
+    if(!Object.hasOwn(THEMES,k))throw Error();
+    const name=split<0?'':shorten(decodeCard(start.slice(split+1)),30);
+    return {k,w:shorten((name?name+', ':'')+TRANSLATIONS.uk[k],80),c:THEMES[k].color};
+  } catch(_){badLink=true;return null;}
 }
-usage('app_open', start === 'edit' ? 'edit' : kind);
-
-const editor = document.getElementById('editor');
-const tools = document.getElementById('tools');
-const themeInput = document.getElementById('theme');
-const wishInput = document.getElementById('wishInput');
-const colorInput = document.getElementById('colorInput');
-const notice = document.getElementById('notice');
-let currentCard = custom;
-themeInput.value = kind;
-if (custom) { wishInput.value = custom.w; colorInput.value = custom.c; }
-function showEditor() {
-  editor.hidden = false;
-  tools.hidden = true;
-  notice.textContent = '';
+function readDraft() {
+  try {const draft=JSON.parse(localStorage.getItem(DRAFT_KEY));if(draft && Object.hasOwn(THEMES,draft.k) && typeof draft.text==='string' && typeof draft.name==='string' && typeof draft.c==='string' && /^#[\da-f]{6}$/i.test(draft.c)){return {k:draft.k,text:shorten(draft.text,80),name:shorten(draft.name,30),c:draft.c};}}catch(_){}
+  return null;
 }
-document.querySelectorAll('[data-color]').forEach(button => {
-  button.addEventListener('click', () => colorInput.value = button.dataset.color);
-});
-document.getElementById('editButton').onclick = showEditor;
-document.getElementById('preview').onclick = () => {
-  const w = wishInput.value.trim();
-  if (!w) { notice.textContent = 'Напиши побажання для листівки.'; return; }
-  const data = {k: themeInput.value, w, c: colorInput.value};
-  if (new TextEncoder().encode(JSON.stringify(data)).length > 375) {
-    notice.textContent = 'Скороти текст побажання.'; return;
+const linkedCard=parseStart(),draft=(!linkedCard?readDraft():null);
+let state=linkedCard?{k:linkedCard.k,text:linkedCard.w,name:'',c:linkedCard.c}:draft||{k:'ny',text:THEMES.ny.wish,name:'',c:THEMES.ny.color};
+let sceneCard={k:state.k,w:state.text,c:state.c},isViewing=false,toastTimer;
+function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500);}
+function composeWish(){const name=state.name.trim().replace(/[,，]+$/,'');const text=state.text.trim();return (name?name+', ':'')+text;}
+function cardFromState(){return {k:state.k,w:composeWish(),c:state.c};}
+function cardError(card){if(!state.text.trim())return 'Напиши побажання або обери один із готових текстів.';if(charLength(card.w)>80)return 'Ім’я та побажання разом мають вміститися у 80 символів.';if(new TextEncoder().encode(JSON.stringify(card)).length>MAX_BYTES)return 'У посиланні забагато символів. Скороти побажання або кількість емодзі.';return '';}
+function saveDraft(){try {localStorage.setItem(DRAFT_KEY,JSON.stringify(state));$('draftNote').textContent='Чернетку збережено на цьому пристрої';}catch(_){$('draftNote').textContent='Збереження чернетки недоступне в цьому браузері';}}
+function fillSuggestions(){const target=$('suggestions');target.replaceChildren();WISHES[state.k].slice(0,2).forEach(text=>{const button=document.createElement('button');button.type='button';button.className='suggestion';button.textContent=text;button.onclick=()=>{state.text=text;$('wishInput').value=text;update();};target.append(button);});}
+function syncControls(){
+  $('theme').value=state.k;$('nameInput').value=state.name;$('wishInput').value=state.text;$('colorInput').value=state.c;
+  document.querySelectorAll('[data-theme]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.theme===state.k)));
+  $('previewCaption').textContent=THEMES[state.k].caption;fillSuggestions();
+}
+function update(persist=true){
+  const card=cardFromState(),error=cardError(card),count=charLength(card.w);
+  $('charCount').textContent=count+' / 80';$('charCount').dataset.over=String(count>80);$('wishInput').setAttribute('aria-invalid',String(!!error));$('formNotice').textContent=error;
+  setScene({k:card.k,w:card.w||'Тут з’являться твої теплі слова',c:card.c});
+  $('colorInput').value=state.c;document.querySelectorAll('[data-color]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.color.toLowerCase()===state.c.toLowerCase())));
+  const match=Array.from(document.querySelectorAll('[data-color]')).find(button=>button.dataset.color.toLowerCase()===state.c.toLowerCase());$('colorName').textContent=match?match.dataset.label.toLowerCase():'твій особливий';
+  if(persist)saveDraft();
+}
+function getCard(){const card=cardFromState(),error=cardError(card);if(error){if(isViewing)showEditor();$('formNotice').textContent=error;$('wishInput').focus();toast(error);return null;}return card;}
+function usage(event,kind=state.k){if(location.pathname.replace(/\/$/,'')!=='/app')return;fetch('/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,kind}),keepalive:true}).catch(()=>{});}
+function showEditor(){
+  isViewing=false;$('editor').hidden=false;document.body.classList.remove('is-viewing');$('viewer').classList.remove('viewer-full');$('previewMount').append($('viewer'));$('win').hidden=true;$('codeButton').setAttribute('aria-pressed','false');
+  try{tg?.BackButton?.hide();}catch(_){}resize();window.scrollTo({top:0});
+}
+function showCard(){const card=getCard();if(!card)return;isViewing=true;$('editor').hidden=true;document.body.classList.add('is-viewing');document.body.append($('viewer'));$('viewer').classList.add('viewer-full');setScene(card);resize();usage('preview');try{tg?.BackButton?.show();}catch(_){} }
+function cardURL(card){return APP_URL+'?startapp=v1_'+encodeCard(JSON.stringify(card));}
+function showLink(url){$('linkOutput').value=url;try{$('linkDialog').showModal();}catch(_){$('linkDialog').setAttribute('open','');}$('linkOutput').focus();$('linkOutput').select();}
+async function copyLink(url){try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(url);toast('Посилання скопійовано. Час подарувати усмішку ♡');}catch(_){showLink(url);}}
+async function shareCard(){const card=getCard();if(!card)return;const url=cardURL(card);usage('share_click');try{if(inTelegram && tg?.openTelegramLink){tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url));return;}if(navigator.share){await navigator.share({title:'Листівка для тебе',url});return;}await copyLink(url);}catch(error){if(error.name!=='AbortError')await copyLink(url);}}
+function saveToBot(){const card=getCard();if(!card)return;try{if(!editorMode||!inTelegram||typeof tg?.sendData!=='function')throw Error();tg.sendData(JSON.stringify(card));toast('Листівку передано боту ♡');}catch(_){toast('Відкрий редактор кнопкою /custom у боті, щоб зберегти листівку.');}}
+$('preview').onclick=showCard;$('editButton').onclick=showEditor;$('viewerHome').onclick=showEditor;$('brandHome').onclick=event=>{event.preventDefault();showEditor();};
+$('nameInput').oninput=event=>{state.name=shorten(event.target.value,30);update();};$('wishInput').oninput=event=>{state.text=shorten(event.target.value,80);event.target.value=state.text;update();};
+$('colorInput').oninput=event=>{state.c=event.target.value;update();};
+document.querySelectorAll('[data-color]').forEach(button=>button.onclick=()=>{state.c=button.dataset.color;update();});
+function selectTheme(next){if(!Object.hasOwn(THEMES,next))return;const old=state.k;if(old===next)return;const useDefault=WISHES[old].includes(state.text)||state.text===THEMES[old].wish;if(useDefault)state.text=THEMES[next].wish;if(state.c===THEMES[old].color)state.c=THEMES[next].color;state.k=next;syncControls();update();}
+document.querySelectorAll('[data-theme]').forEach(button=>button.onclick=()=>selectTheme(button.dataset.theme));$('theme').onchange=event=>selectTheme(event.target.value);
+$('inspireButton').onclick=()=>{const options=WISHES[state.k].filter(text=>text!==state.text);state.text=options[Math.floor(Math.random()*options.length)];$('wishInput').value=state.text;update();toast('Трохи натхнення для твоєї листівки ✧');};
+$('resetButton').onclick=()=>{state={k:'ny',text:THEMES.ny.wish,name:'',c:THEMES.ny.color};try{localStorage.removeItem(DRAFT_KEY);}catch(_){}syncControls();update(false);$('draftNote').textContent='Чернетка залишиться на цьому пристрої';toast('Чистий аркуш для нових теплих слів');};
+document.querySelectorAll('[data-action="share"]').forEach(button=>button.onclick=shareCard);document.querySelectorAll('[data-action="copy"]').forEach(button=>button.onclick=()=>{const card=getCard();if(card)copyLink(cardURL(card));});
+document.querySelectorAll('[data-action="save"]').forEach(button=>{button.hidden=!(editorMode&&inTelegram&&typeof tg?.sendData==='function');button.onclick=saveToBot;});
+$('closeDialog').onclick=()=>$('linkDialog').close();$('linkOutput').onclick=event=>event.target.select();
+try{tg?.BackButton?.onClick(showEditor);}catch(_){}
+
+// Один Canvas для живого перегляду й повноекранної листівки.
+const canvas=$('c'),ctx=canvas.getContext('2d');
+const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+let paused=media.matches,animationTime=4,lastFrame=0,raf=0,W=1,H=1,points=[],confetti=[],bursts=[],stars=[],hue=155,saturation=50;
+const random=(min,max)=>min+Math.random()*(max-min);
+function colorInfo(hex){const [r,g,b]=[1,3,5].map(index=>parseInt(hex.slice(index,index+2),16)/255);const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;const h=d?((max===r?(g-b)/d:max===g?(b-r)/d+2:(r-g)/d+4)*60+360)%360:0;return [h,d?d/(1-Math.abs(2*l-1))*100:0];}
+function sceneColor(light=65,offset=0,alpha=1){return 'hsla('+(hue+offset)+','+saturation+'%,'+light+'%,'+alpha+')';}
+function fitTitle(){const title=$('title');title.style.fontSize='';let size=parseFloat(getComputedStyle(title).fontSize);const maxHeight=H*(isViewing?.23:.25);while(title.getBoundingClientRect().height>maxHeight&&size>14){size--;title.style.fontSize=size+'px';}}
+function setScene(card){const rebuild=card.k!==sceneCard.k||card.c!==sceneCard.c;sceneCard={...card};$('title').textContent=card.w;fitTitle();$('bar').textContent=THEMES[card.k].file;$('code').textContent=CODE[card.k];canvas.setAttribute('aria-label','Анімована листівка: '+THEMES[card.k].label);[hue,saturation]=colorInfo(card.c);$('viewer').style.background=sceneColor(7);if(rebuild)build();requestRender();}
+function resize(){const rect=$('viewer').getBoundingClientRect();if(!rect.width||!rect.height)return;W=rect.width;H=rect.height;const d=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);fitTitle();build();requestRender();}
+function build(){
+  points=[];bursts=[];const word=THEMES[sceneCard.k].word,R=Math.min(W*.32,H*.20),cy=H*.61;
+  stars=Array.from({length:45},()=>({x:random(0,W),y:random(0,H),r:random(.5,1.4),p:random(0,6.28)}));
+  confetti=Array.from({length:28},()=>({x:Math.random(),y:Math.random(),s:random(2,5),p:random(0,6.28),v:random(.01,.035),h:random(-50,50)}));
+  if(sceneCard.k==='ny'){
+    const height=Math.min(H*.35,W*.78),top=H*.43,radius=height*.36;
+    for(let i=0;i<900;i++){const k=Math.sqrt(Math.random()),tier=.68+.32*((k*5)%1);points.push({r:radius*k*tier*random(.7,1),a:random(0,Math.PI*2),y:top+k*height,ch:word[i%word.length],l:random(33,74),toy:i%22===0});}
+    for(let i=0;i<40;i++)points.push({r:random(0,radius*.08),a:random(0,6.28),y:top+height+random(0,height*.1),ch:'▪',l:48,trunk:true});
+  }else if(sceneCard.k==='love'){
+    for(let i=0;i<1000;i++){const a=random(0,6.28),k=Math.pow(Math.random(),.32),x=16*Math.sin(a)**3,y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));points.push({x:x/16*R*k,y:cy+y/16*R*k,ch:word[i%word.length],l:random(45,80)});}
+  }else if(sceneCard.k==='rose'){
+    [[7,1],[6,.8],[5,.62],[5,.45],[4,.3],[3,.17]].forEach(([n,length],layer)=>{for(let j=0;j<n;j++){const a0=j/n*6.28+layer*.7;for(let i=0;i<58-layer*5;i++){const v=random(-1,1),u=i%3===0?1:Math.sqrt(Math.random()),a=a0+v*3.6/n,r=R*length*u*(1-.16*v*v);points.push({x:Math.cos(a)*r,y:Math.sin(a)*r+cy,ch:word[i%word.length],l:i%3===0?77:23+33*u+layer*3});}}});
+  }else{
+    const width=Math.min(W*.54,H*.48),unit=Math.min(H*.075,W*.10);
+    [[1,.4],[.79,-.6],[.57,-1.6]].forEach(([scale,y],tier)=>{for(let i=0;i<240;i++){const edge=i%5===0;points.push({x:random(-width*scale/2,width*scale/2),y:H*.63+(y+(edge?0:Math.random()))*unit,ch:word[i%word.length],l:edge?88:random(45,73),tier});}});
   }
-  currentCard = data;
-  usage('preview', data.k);
-  if (data.k !== kind) {
-    kind = data.k;
-    Object.assign(T, THEMES[kind]);
-    WORD = T.word;
-    document.getElementById('bar').textContent = "🔴 🟡 🟢   " + T.file + " — main()";
-    type(document.getElementById('code'), CODE[kind], 20);
-  }
-  applyCustom(data);
-  title.textContent = WISH;
-  editor.hidden = true; tools.hidden = false;
-  build();
-};
-document.getElementById('shareButton').onclick = () => {
-  if (!currentCard) { showEditor(); return; }
-  const url = 'https://t.me/pozdrav1_bot/yalynka?startapp=v1_' + encodeCard(JSON.stringify(currentCard));
-  usage('share_click', currentCard.k);
-  const share = 'https://t.me/share/url?url=' + encodeURIComponent(url);
-  if (tg && tg.openTelegramLink) tg.openTelegramLink(share);
-  else if (navigator.share) navigator.share({url}).catch(() => {});
-  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => {
-    document.getElementById('shareButton').textContent = 'Скопійовано';
-  }).catch(() => prompt('Посилання', url));
-  else prompt('Посилання', url);
-};
-const editorMode = new URLSearchParams(location.search).get('mode') === 'edit';
-const saveButton = document.getElementById('saveButton');
-if (editorMode && tg && tg.sendData) {
-  saveButton.hidden = false;
-  saveButton.onclick = () => {
-    if (currentCard) tg.sendData(JSON.stringify(currentCard));
-  };
 }
-if (start === 'edit' || editorMode) showEditor();
-else if (custom) tools.hidden = false;
-
-addEventListener('resize', resize);
-resize();
-requestAnimationFrame(frame);
+function star(x,y,r){ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.43:r;ctx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}ctx.closePath();ctx.fill();}
+function drawScene(t,delta){
+  ctx.globalAlpha=1;ctx.fillStyle=sceneColor(7);ctx.fillRect(0,0,W,H);
+  const glow=ctx.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,Math.max(W,H)*.65);glow.addColorStop(0,sceneColor(25,0,.24));glow.addColorStop(1,sceneColor(5,0,0));ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+  for(const s of stars){ctx.globalAlpha=.2+.28*(1+Math.sin(t*.5+s.p))/2;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill();}ctx.globalAlpha=1;
+  ctx.font='600 '+Math.max(8,Math.min(W*.023,11))+'px Menlo,Consolas,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  if(sceneCard.k==='ny'){
+    const height=Math.min(H*.35,W*.78),top=H*.43,turn=t*.22;
+    const sorted=points.map(p=>({p,z:Math.sin(p.a+turn)})).sort((a,b)=>a.z-b.z);
+    sorted.forEach(({p,z})=>{ctx.globalAlpha=.58+.42*(z+1)/2;ctx.fillStyle=p.trunk?'#bf9a73':sceneColor(p.l);const px=W/2+Math.cos(p.a+turn)*p.r;if(p.toy){ctx.fillStyle=p.trunk?'#bf9a73':sceneColor(83,35);ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=5;ctx.beginPath();ctx.arc(px,p.y,2.1,0,6.28);ctx.fill();ctx.shadowBlur=0;}else ctx.fillText(p.ch,px,p.y);});
+    ctx.globalAlpha=1;ctx.fillStyle='#f3d891';ctx.shadowColor='#f3d891';ctx.shadowBlur=15;star(W/2,top-9,10);ctx.shadowBlur=0;
+    for(const p of confetti){const y=(p.y*H+t*p.v*H*.25)%H;ctx.fillStyle='#eff5ff';ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(p.x*W+Math.sin(t*.3+p.p)*5,y,p.s*.25,0,6.28);ctx.fill();}
+  }else if(sceneCard.k==='bday'){
+    const cy=H*.63,unit=Math.min(H*.075,W*.10),width=Math.min(W*.54,H*.48);
+    for(const p of points){ctx.fillStyle=sceneColor(p.l,p.tier*13);ctx.fillText(p.ch,W/2+p.x,p.y);}
+    ctx.fillStyle=sceneColor(90);ctx.globalAlpha=.7;ctx.fillRect(W/2-width*.6,cy+unit*1.48,width*1.2,2);ctx.globalAlpha=1;
+    for(let i=-1;i<=1;i++){const px=W/2+i*width*.16,bottom=cy-unit*1.6;ctx.strokeStyle=sceneColor(84,30*i);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px,bottom);ctx.lineTo(px,bottom-unit*.65);ctx.stroke();const flicker=1+Math.sin(t*3+i)*.08;ctx.fillStyle='#f4cd78';ctx.shadowColor='#f4cd78';ctx.shadowBlur=10;ctx.beginPath();ctx.ellipse(px,bottom-unit*.83,3*flicker,6*flicker,0,0,6.28);ctx.fill();ctx.shadowBlur=0;}
+    for(const p of confetti){const y=(p.y*H+t*p.v*H*.7)%H;ctx.save();ctx.translate(p.x*W,y);ctx.rotate(t*.6+p.p);ctx.fillStyle=sceneColor(73,p.h);ctx.globalAlpha=.6;ctx.fillRect(-p.s/2,-p.s,p.s,p.s*2);ctx.restore();}
+  }else{
+    const cy=H*.61,turn=sceneCard.k==='rose'?Math.sin(t*.12)*.12:0,beat=sceneCard.k==='love'?1+.035*Math.pow(Math.sin(t*2),6):1,cos=Math.cos(turn),sin=Math.sin(turn);
+    for(const p of points){const y=p.y-cy;ctx.fillStyle=sceneColor(p.l);ctx.fillText(p.ch,W/2+(p.x*cos-y*sin)*beat,cy+(p.x*sin+y*cos)*beat);}
+    for(const p of confetti.slice(0,12)){const y=((p.y-t*p.v*.12)%1+1)%1;ctx.font=(p.s*2.5+5)+'px Georgia,serif';ctx.fillStyle=sceneColor(72,0,.18);ctx.fillText(sceneCard.k==='love'?'♡':'✧',p.x*W+Math.sin(t*.2+p.p)*9,y*H);}
+  }
+  ctx.globalAlpha=1;ctx.textBaseline='alphabetic';
+  bursts=bursts.filter(p=>{if(delta){p.x+=p.vx*delta;p.y+=p.vy*delta;p.vy+=12*delta;p.life-=delta*.7;}if(p.life<=0)return false;ctx.fillStyle=sceneColor(80,p.h,p.life);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.5,p.life*2),0,6.28);ctx.fill();return true;});
+  updateHoliday();
+}
+function requestRender(){if(!raf)raf=requestAnimationFrame(frame);}
+function frame(now){raf=0;const delta=lastFrame?Math.min((now-lastFrame)/1000,.05):0;lastFrame=now;if(!paused&&!document.hidden)animationTime+=delta;drawScene(animationTime,paused?0:delta);if(!paused&&!document.hidden)requestRender();}
+function syncPause(){const b=$('pauseButton');b.setAttribute('aria-pressed',String(paused));b.setAttribute('aria-label',paused?'Увімкнути анімацію':'Призупинити анімацію');b.querySelector('use').setAttribute('href',paused?'#i-play':'#i-pause');}
+$('pauseButton').onclick=()=>{paused=!paused;lastFrame=0;syncPause();requestRender();};
+if(media.addEventListener)media.addEventListener('change',event=>{paused=event.matches;lastFrame=0;syncPause();requestRender();});
+$('codeButton').onclick=()=>{const opening=$('win').hidden;$('win').hidden=!opening;$('codeButton').setAttribute('aria-pressed',String(opening));$('codeButton').setAttribute('aria-label',opening?'Приховати декоративний код':'Показати декоративний код');};
+canvas.addEventListener('pointerdown',event=>{if(paused||media.matches)return;const rect=canvas.getBoundingClientRect();for(let i=0;i<24;i++){const a=random(0,6.28),v=random(20,90);bursts.push({x:event.clientX-rect.left,y:event.clientY-rect.top,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,h:random(-30,30)});}try{tg?.HapticFeedback?.impactOccurred('light');}catch(_){}requestRender();});
+let holidaySecond=-1;
+function updateHoliday(){const el=$('holiday');el.hidden=sceneCard.k!=='ny';if(el.hidden)return;const now=new Date(),second=Math.floor(now.getTime()/1000);if(second===holidaySecond)return;holidaySecond=second;const year=now.getFullYear(),month=now.getMonth();if(month===11&&now.getDate()===31){const rest=Math.max(0,Math.ceil((new Date(year+1,0,1)-now)/1000)),pad=n=>String(n).padStart(2,'0');el.textContent='До Нового року '+pad(Math.floor(rest/3600))+':'+pad(Math.floor(rest/60)%60)+':'+pad(rest%60);}else if(month===0&&now.getDate()<=7){el.textContent='З новим '+year+' роком ✧';}else{el.textContent='Нехай станеться щось чарівне ✧';}}
+addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe($('viewer'));
+document.addEventListener('visibilitychange',()=>{lastFrame=0;if(document.hidden){cancelAnimationFrame(raf);raf=0;}else requestRender();});
+syncControls();syncPause();showEditor();update(false);if(draft)$('draftNote').textContent='Твою чернетку відновлено ♡';
+if(linkedCard&&!editorMode)showCard();if(badLink)toast('Не вдалося прочитати листівку. Створи свою — це просто.');
+usage('app_open',!start||start==='edit'||editorMode?'edit':state.k);
 </script>
 </body>
 </html>
